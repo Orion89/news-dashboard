@@ -150,7 +150,14 @@ def run_pipeline(
         t_mod = time.time()
         print(f"\n[6/6] Ejecutando Módulo 4: Geopolítico (NER spaCy, Localidades, Protagonistas)...")
         try:
-            geo_res = process_geopolitics(df=df, country=country_key, days=days, limit_ner=limit_nlp)
+            geo_res = process_geopolitics(
+                df=df,
+                country=country_key,
+                days=days,
+                limit_ner=limit_nlp,
+                batch_size=batch_size,
+                force_refresh_ner=force_refresh,
+            )
             execution_stats["geopolitics"] = time.time() - t_mod
             print(f"  ✓ Geopolítico completado ({execution_stats['geopolitics']:.2f}s)")
             print(f"    - Protagonistas catalogados: {len(geo_res['protagonists'])}")

@@ -190,16 +190,86 @@ class TestPipeline(unittest.TestCase):
 
     def test_geopolitics_module(self):
         """Valida la ejecución y consistencia del Módulo 4 (Geopolítico)."""
-        df = extract_news(country="chile", days=7)
-        sample_df = df.head(100).copy()
-        results = process_geopolitics(df=sample_df, country="chile", days=7, limit_ner=100)
+        import json
 
-        # 1. Validar protagonistas
+        # 1. Validación unitaria de limpieza, conteo único por artículo, apellidos y geolocalización
+        synthetic_df = pd.DataFrame([
+            {
+                "id": 1,
+                "body_hash": "h1",
+                "media_name": "m1",
+                "entities_json": json.dumps([
+                    ["José Antonio Kast", "PER"],
+                    ["Kast", "PER"],
+                    ["José Antonio Kast", "PER"],
+                    ["ANFP", "ORG"],
+                    ["Banco De Concepción", "LOC"],
+                    ["Puerto Montt", "LOC"],
+                ]),
+            },
+            {
+                "id": 2,
+                "body_hash": "h2",
+                "media_name": "m2",
+                "entities_json": json.dumps([
+                    ["José Antonio Kast", "PER"],
+                    ["Publicidad", "ORG"],
+                    ["Presidente", "PER"],
+                    ["Concepción", "LOC"],
+                ]),
+            },
+            {
+                "id": 3,
+                "body_hash": "h3",
+                "media_name": "m3",
+                "entities_json": json.dumps([
+                    ["José Antonio Kast", "PER"],
+                ]),
+            },
+            {
+                "id": 4,
+                "body_hash": "h4",
+                "media_name": "m4",
+                "entities_json": json.dumps([
+                    ["Kast", "PER"],
+                ]),
+            },
+        ])
+        df_syn_prot, df_syn_loc = calculate_protagonists_and_locations(synthetic_df, country="chile")
+        self.assertEqual(set(df_syn_prot["type"].unique()), {"PER", "ORG"})
+        kast_row = df_syn_prot[df_syn_prot["entity"] == "José Antonio Kast"].iloc[0]
+        # 4 artículos distintos (3 con nombre completo + 1 solo apellido consolidado)
+        self.assertEqual(kast_row["total_mentions"], 4)
+        self.assertNotIn("Publicidad", df_syn_prot["entity"].values)
+        self.assertNotIn("Presidente", df_syn_prot["entity"].values)
+        self.assertIn("ANFP", df_syn_prot["entity"].values)
+        # Concepción debe contar 1 (solo id=2, nunca Banco De Concepción de id=1)
+        conc_row = df_syn_loc[df_syn_loc["city"] == "Concepción"].iloc[0]
+        self.assertEqual(conc_row["total_mentions"], 1)
+        self.assertIn("Puerto Montt", df_syn_loc["city"].values)
+
+        # Validación de esquema vacío seguro
+        empty_prot, empty_loc = calculate_protagonists_and_locations(pd.DataFrame())
+        self.assertTrue(empty_prot.empty)
+        self.assertTrue(empty_loc.empty)
+        self.assertIn("type", empty_prot.columns)
+        self.assertIn("city", empty_loc.columns)
+
+        # 2. Validar ejecución completa sobre el corpus cacheado (sin recortar dashboard a 100 filas)
+        df = extract_news(country="chile", days=7)
+        results = process_geopolitics(df=df, country="chile", days=7)
+
         df_prot = results["protagonists"]
         self.assertIn("entity", df_prot.columns)
+        self.assertIn("type", df_prot.columns)
         self.assertIn("total_mentions", df_prot.columns)
+        self.assertIn("PER", df_prot["type"].values)
+        self.assertIn("ORG", df_prot["type"].values)
 
-        # 2. Validar archivos en data/dashboard/
+        df_loc = results["locations"]
+        self.assertGreater(len(df_loc), 14)
+
+        # 3. Validar archivos en data/dashboard/
         self.assertTrue((DASHBOARD_DIR / "geopolitics_protagonists.parquet").exists())
         self.assertTrue((DASHBOARD_DIR / "geopolitics_locations.parquet").exists())
 

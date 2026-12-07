@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "last_updated": "2026-12-07T16:23:03.682825+00:00",
+  "last_updated": "2026-12-07T17:11:15.474381+00:00",
   "countries": {
     "chile": {
       "modules": {
@@ -26,7 +26,7 @@
         "pulse": {
           "status": "success",
           "records_processed": 5603,
-          "completed_at": "2026-12-07T16:22:46.655168+00:00",
+          "completed_at": "2026-12-07T17:10:58.313663+00:00",
           "metadata": {
             "recent_24h_volume": 890,
             "delta_24h_pct": -23.34,
@@ -37,7 +37,7 @@
         "quality": {
           "status": "success",
           "records_processed": 5603,
-          "completed_at": "2026-12-07T16:22:46.684183+00:00",
+          "completed_at": "2026-12-07T17:10:58.340346+00:00",
           "metadata": {
             "total_sources_evaluated": 725,
             "sources_green": 185,
@@ -49,7 +49,7 @@
         "authorship": {
           "status": "success",
           "records_processed": 5603,
-          "completed_at": "2026-12-07T16:22:54.263976+00:00",
+          "completed_at": "2026-12-07T17:11:05.858703+00:00",
           "metadata": {
             "signed_pct": 58.52,
             "female_ratio_pct": 29.68,
@@ -60,16 +60,16 @@
         "geopolitics": {
           "status": "success",
           "records_processed": 5603,
-          "completed_at": "2026-12-07T16:23:03.581700+00:00",
+          "completed_at": "2026-12-07T17:11:15.397200+00:00",
           "metadata": {
             "protagonists_count": 60,
-            "locations_mapped": 14
+            "locations_mapped": 23
           }
         },
         "tone": {
           "status": "success",
           "records_processed": 5603,
-          "completed_at": "2026-12-07T16:23:03.410537+00:00",
+          "completed_at": "2026-12-07T17:11:14.962469+00:00",
           "metadata": {
             "emotions_processed": 5603,
             "media_ranked_sensationalism": 20,
@@ -79,7 +79,7 @@
         "pipeline_full": {
           "status": "success",
           "records_processed": 5603,
-          "completed_at": "2026-12-07T16:23:03.682825+00:00",
+          "completed_at": "2026-12-07T17:11:15.474381+00:00",
           "metadata": {
             "days": 7,
             "modules_executed": [
@@ -89,8 +89,8 @@
               "tone",
               "geopolitics"
             ],
-            "total_size_kb": 254.95,
-            "total_elapsed_seconds": 28.89
+            "total_size_kb": 255.39,
+            "total_elapsed_seconds": 28.51
           }
         }
       },
@@ -463,6 +463,76 @@
     },
     {
       "timestamp": "2026-12-07T16:23:03.682825+00:00",
+      "country": "chile",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 5603
+    },
+    {
+      "timestamp": "2026-12-07T16:54:31.549061+00:00",
+      "country": "chile",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 5603
+    },
+    {
+      "timestamp": "2026-12-07T16:54:56.040012+00:00",
+      "country": "chile",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 5603
+    },
+    {
+      "timestamp": "2026-12-07T16:55:59.051115+00:00",
+      "country": "chile",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 5603
+    },
+    {
+      "timestamp": "2026-12-07T16:56:04.159861+00:00",
+      "country": "chile",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 5603
+    },
+    {
+      "timestamp": "2026-12-07T17:10:58.313663+00:00",
+      "country": "chile",
+      "module": "pulse",
+      "status": "success",
+      "records_processed": 5603
+    },
+    {
+      "timestamp": "2026-12-07T17:10:58.340346+00:00",
+      "country": "chile",
+      "module": "quality",
+      "status": "success",
+      "records_processed": 5603
+    },
+    {
+      "timestamp": "2026-12-07T17:11:05.858703+00:00",
+      "country": "chile",
+      "module": "authorship",
+      "status": "success",
+      "records_processed": 5603
+    },
+    {
+      "timestamp": "2026-12-07T17:11:14.962469+00:00",
+      "country": "chile",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 5603
+    },
+    {
+      "timestamp": "2026-12-07T17:11:15.397200+00:00",
+      "country": "chile",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 5603
+    },
+    {
+      "timestamp": "2026-12-07T17:11:15.474381+00:00",
       "country": "chile",
       "module": "pipeline_full",
       "status": "success",

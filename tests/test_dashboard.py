@@ -237,16 +237,37 @@ class TestDashboardBase(unittest.TestCase):
         df_loc = load_geopolitics_locations()
         fig_map = build_locations_map_figure(df_loc)
         self.assertIsInstance(fig_map, go.Figure)
+        self.assertGreater(len(fig_map.data), 0)
+        self.assertGreater(len(fig_map.data[0].lat), 0)
 
         df_prot = load_geopolitics_protagonists()
         fig_per = build_protagonists_figure(df_prot, entity_type="PER")
         self.assertIsInstance(fig_per, go.Figure)
+        self.assertGreater(len(fig_per.data), 0)
+        self.assertGreater(len(fig_per.data[0].x), 0)
 
         fig_org = build_protagonists_figure(df_prot, entity_type="ORG")
         self.assertIsInstance(fig_org, go.Figure)
+        self.assertGreater(len(fig_org.data), 0)
+        self.assertGreater(len(fig_org.data[0].x), 0)
+
+        # Compatibilidad hacia atrás con etiquetas heredadas
+        legacy_df = pd.DataFrame([
+            {"entity": "Persona Test", "type": "Persona (PER)", "total_mentions": 10, "dominant_category": "Test"},
+            {"entity": "Org Test", "type": "Organización (ORG)", "total_mentions": 8, "dominant_category": "Test"},
+        ])
+        self.assertEqual(len(build_protagonists_figure(legacy_df, "PER").data[0].x), 1)
+        self.assertEqual(len(build_protagonists_figure(legacy_df, "ORG").data[0].x), 1)
 
         view = create_geopolitics_view()
         self.assertIsInstance(view, html.Div)
+        import json
+        from plotly.utils import PlotlyJSONEncoder
+        view_str = json.dumps(view, cls=PlotlyJSONEncoder)
+        self.assertNotIn('"N/A"', view_str)
+
+        view_filtered = create_geopolitics_view(selected_media="emol.com")
+        self.assertIn("consolidado nacional", json.dumps(view_filtered, cls=PlotlyJSONEncoder))
 
     def test_app_and_callbacks(self):
         """Valida que app.py instancie el layout, exporte server y que los callbacks respondan."""

@@ -1,11 +1,11 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-07T16:23:03.678464+00:00",
+  "generated_at": "2026-12-07T17:11:15.469343+00:00",
   "country": "chile",
   "window_days": 7,
   "total_datasets": 19,
-  "total_size_bytes": 261071,
-  "total_size_kb": 254.95,
+  "total_size_bytes": 261515,
+  "total_size_kb": 255.39,
   "status": "complete",
   "datasets": {
     "pulse_kpis.parquet": {
@@ -300,8 +300,8 @@
       "format": "parquet",
       "exists": true,
       "rows": 60,
-      "size_bytes": 4194,
-      "size_kb": 4.1,
+      "size_bytes": 4273,
+      "size_kb": 4.17,
       "columns": [
         "entity",
         "type",
@@ -314,9 +314,9 @@
       "description": "Entidades de ubicación (LOC) geolocalizadas con coordenadas y frecuencia de mención",
       "format": "parquet",
       "exists": true,
-      "rows": 14,
-      "size_bytes": 4649,
-      "size_kb": 4.54,
+      "rows": 23,
+      "size_bytes": 5014,
+      "size_kb": 4.9,
       "columns": [
         "city",
         "region",
