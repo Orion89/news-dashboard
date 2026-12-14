@@ -39,6 +39,7 @@ def run_pipeline(
     days: int = DEFAULT_WINDOW_DAYS,
     module: str = "all",
     force_refresh: bool = False,
+    use_cache: bool = False,
     limit_nlp: int | None = None,
     batch_size: int = 256,
     verify: bool = True,
@@ -72,14 +73,23 @@ def run_pipeline(
             return 1
         return 0
 
-    # 1. Extracción o carga de datos cacheados
+    # 1. Extracción fresca desde PostgreSQL por defecto (salvo --use-cache)
     t0 = time.time()
-    print(f"\n[1/6] Extrayendo datos sanitizados para {country_key} ({days} días)...")
+    effective_use_cache = use_cache and not force_refresh
+    source_desc = "caché local" if effective_use_cache else "PostgreSQL en vivo"
+    print(f"\n[1/6] Extrayendo datos sanitizados para {country_key} ({days} días, fuente: {source_desc})...")
     try:
-        df = extract_news(country=country_key, days=days, force_refresh=force_refresh)
-        print(f"  ✓ Datos cargados: {len(df):,} noticias ({time.time() - t0:.2f}s)")
+        df = extract_news(
+            country=country_key,
+            days=days,
+            force_refresh=force_refresh,
+            use_cache=effective_use_cache,
+        )
+        print(f"  ✓ Datos cargados: {len(df):,} noticias ({df['media_name'].nunique()} dominios base, {time.time() - t0:.2f}s)")
     except Exception as e:
-        print(f"  ✗ Error en la extracción: {e}")
+        print(f"  ✗ Error en la extracción ({source_desc}): {e}")
+        if not effective_use_cache:
+            print("  ℹ Si deseas reprocesar sin conexión a PostgreSQL, ejecuta con --use-cache.")
         return 1
 
     modules_to_run = (
@@ -137,7 +147,13 @@ def run_pipeline(
         t_mod = time.time()
         print(f"\n[5/6] Ejecutando Módulo 2: El Tono (Emociones RoBERTuito, Péndulo, Sensacionalismo, N-gramas)...")
         try:
-            tone_res = process_tone(df=df, country=country_key, days=days, limit_emotions=limit_nlp)
+            tone_res = process_tone(
+                df=df,
+                country=country_key,
+                days=days,
+                limit_emotions=limit_nlp,
+                batch_size=batch_size,
+            )
             execution_stats["tone"] = time.time() - t_mod
             print(f"  ✓ Tono completado ({execution_stats['tone']:.2f}s)")
             print(f"    - Trending topics detectados: {len(tone_res['emerging_ngrams'])}")
@@ -222,9 +238,14 @@ def main() -> None:
         help="Módulo específico a ejecutar (o 'all' para el flujo completo).",
     )
     parser.add_argument(
+        "--use-cache",
+        action="store_true",
+        help="Reutiliza la caché cruda local (data/raw_cache/) sin consultar PostgreSQL.",
+    )
+    parser.add_argument(
         "--force-refresh",
         action="store_true",
-        help="Fuerza la re-extracción de datos desde PostgreSQL ignorando la caché cruda.",
+        help="Fuerza la re-extracción desde PostgreSQL (comportamiento activo por defecto).",
     )
     parser.add_argument(
         "--limit-nlp",
@@ -251,6 +272,7 @@ def main() -> None:
         days=args.days,
         module=args.module,
         force_refresh=args.force_refresh,
+        use_cache=args.use_cache,
         limit_nlp=args.limit_nlp,
         batch_size=args.batch_size,
         verify=not args.no_verify,

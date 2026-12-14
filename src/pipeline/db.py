@@ -4,7 +4,7 @@ Conector DuckDB a PostgreSQL y funciones de extracción sanitizada y cacheada.
 from __future__ import annotations
 
 from datetime import datetime
-from pathlib import Path
+import re
 import duckdb
 import pandas as pd
 
@@ -15,6 +15,19 @@ from .config import (
     RAW_CACHE_DIR,
 )
 from .state import record_module_run
+
+_SCHEME_RE = re.compile(r"^https?://", re.IGNORECASE)
+_MIRROR_PREFIX_RE = re.compile(r"^(www|m|seguro|new)\.", re.IGNORECASE)
+
+
+def normalize_base_domain(media_name: str | None) -> str:
+    """Normaliza media_name extrayendo el dominio base (sin subrutas ni prefijos espejo)."""
+    if not media_name or not isinstance(media_name, str):
+        return "Desconocido"
+    cleaned = _SCHEME_RE.sub("", media_name.strip().lower())
+    host = cleaned.split("/", 1)[0].split("?", 1)[0].strip()
+    host = _MIRROR_PREFIX_RE.sub("", host)
+    return host or "Desconocido"
 
 
 def get_duckdb_connection(uri: str | None = None) -> duckdb.DuckDBPyConnection:
@@ -42,8 +55,7 @@ def get_latest_valid_date(con: duckdb.DuckDBPyConnection, table_name: str) -> st
     res = con.sql(query).fetchone()
     if not res or res[0] is None:
         raise ValueError(f"No se encontraron fechas válidas en la tabla {table_name}")
-    
-    # Formatear como ISO string
+
     val = res[0]
     if isinstance(val, datetime):
         return val.strftime("%Y-%m-%d %H:%M:%S")
@@ -53,12 +65,15 @@ def get_latest_valid_date(con: duckdb.DuckDBPyConnection, table_name: str) -> st
 def extract_news(
     country: str = "chile",
     days: int = 7,
-    force_refresh: bool = False,
+    force_refresh: bool | None = None,
+    use_cache: bool = False,
     anchor_date: str | None = None,
 ) -> pd.DataFrame:
     """
-    Extrae noticias sanitizadas de la base de datos para un país y ventana de días dada.
-    Usa caché en Parquet en data/raw_cache/ para evitar re-consultar la base local en cada ejecución.
+    Extrae noticias sanitizadas desde PostgreSQL por defecto para obtener siempre
+    datos frescos al ejecutar el procesamiento. Usa data/raw_cache/ únicamente cuando
+    se solicita explícitamente use_cache=True (o force_refresh=False sin use_cache=False
+    en llamadas heredadas; force_refresh=True siempre consulta PostgreSQL).
     """
     country_key = country.lower().strip()
     if country_key not in AVAILABLE_COUNTRIES:
@@ -69,12 +84,14 @@ def extract_news(
     table_name = AVAILABLE_COUNTRIES[country_key]
     cache_file = RAW_CACHE_DIR / f"{country_key}_{days}d.parquet"
 
-    # Retornar caché si existe y no se solicita refresco forzado
-    if cache_file.exists() and not force_refresh:
+    # Por defecto consulta PostgreSQL; solo reutiliza caché si se pide explícitamente use_cache=True
+    should_use_cache = use_cache and (force_refresh is not True)
+    if should_use_cache and cache_file.exists():
         df_cached = pd.read_parquet(cache_file)
+        if "media_name" in df_cached.columns:
+            df_cached["media_name"] = df_cached["media_name"].apply(normalize_base_domain)
         return df_cached
 
-    # Conectar y extraer
     con = get_duckdb_connection()
     try:
         effective_anchor = anchor_date or get_latest_valid_date(con, table_name)
@@ -99,17 +116,14 @@ def extract_news(
         """
         df = con.sql(query).fetchdf()
 
-        # Deduplicar por body_hash por consistencia estricta
         df = df.drop_duplicates(subset=["body_hash"]).reset_index(drop=True)
 
-        # Normalizar nombres de columnas y formatos de texto
-        df["media_name"] = df["media_name"].fillna("Desconocido").str.strip()
+        # Normalizar media_name a dominio base unificado en todo el corpus
+        df["media_name"] = df["media_name"].apply(normalize_base_domain)
         df["date"] = pd.to_datetime(df["date"])
 
-        # Guardar en caché Parquet
         df.to_parquet(cache_file, index=False, engine="pyarrow", compression="snappy")
 
-        # Registrar estado de extracción
         record_module_run(
             country=country_key,
             module_name="raw_extraction",
@@ -120,6 +134,7 @@ def extract_news(
                 "anchor_date": effective_anchor,
                 "cache_file": str(cache_file.name),
                 "columns": list(df.columns),
+                "unique_base_domains": int(df["media_name"].nunique()),
             },
         )
 

@@ -1,16 +1,16 @@
 {
   "version": "1.0",
-  "last_updated": "2026-12-13T23:05:58.926074+00:00",
+  "last_updated": "2026-12-14T18:15:23.032486+00:00",
   "countries": {
     "chile": {
       "modules": {
         "raw_extraction": {
           "status": "success",
-          "records_processed": 5603,
-          "completed_at": "2026-11-20T21:32:50.838590+00:00",
+          "records_processed": 4393,
+          "completed_at": "2026-12-14T18:09:53.442981+00:00",
           "metadata": {
             "days": 7,
-            "anchor_date": "2026-11-19 00:05:00",
+            "anchor_date": "2026-12-13 14:47:00",
             "cache_file": "chile_7d.parquet",
             "columns": [
               "id",
@@ -20,47 +20,48 @@
               "author",
               "body",
               "body_hash"
-            ]
+            ],
+            "unique_base_domains": 122
           }
         },
         "pulse": {
           "status": "success",
-          "records_processed": 5603,
-          "completed_at": "2026-12-13T23:05:41.718457+00:00",
+          "records_processed": 4393,
+          "completed_at": "2026-12-14T18:15:14.468185+00:00",
           "metadata": {
-            "recent_24h_volume": 890,
-            "delta_24h_pct": -23.34,
-            "syndication_rate_pct": 5.43,
-            "peak_hours_detected": 6
+            "recent_24h_volume": 494,
+            "delta_24h_pct": -23.65,
+            "syndication_rate_pct": 5.65,
+            "peak_hours_detected": 8
           }
         },
         "quality": {
           "status": "success",
-          "records_processed": 5603,
-          "completed_at": "2026-12-13T23:05:41.747693+00:00",
+          "records_processed": 4393,
+          "completed_at": "2026-12-14T18:15:14.526822+00:00",
           "metadata": {
-            "total_sources_evaluated": 725,
-            "sources_green": 185,
-            "sources_yellow": 306,
-            "sources_red": 234,
-            "health_score_pct": 25.5
+            "total_sources_evaluated": 122,
+            "sources_green": 63,
+            "sources_yellow": 47,
+            "sources_red": 12,
+            "health_score_pct": 51.6
           }
         },
         "authorship": {
           "status": "success",
-          "records_processed": 5603,
-          "completed_at": "2026-12-13T23:05:49.335614+00:00",
+          "records_processed": 4393,
+          "completed_at": "2026-12-14T18:15:02.938605+00:00",
           "metadata": {
-            "signed_pct": 58.52,
-            "female_ratio_pct": 29.68,
+            "signed_pct": 59.94,
+            "female_ratio_pct": 28.74,
             "top_media_evaluated_readability": 15,
             "top_media_evaluated_pos": 15
           }
         },
         "geopolitics": {
           "status": "success",
-          "records_processed": 5603,
-          "completed_at": "2026-12-13T23:05:58.837070+00:00",
+          "records_processed": 4393,
+          "completed_at": "2026-12-14T18:15:05.653424+00:00",
           "metadata": {
             "protagonists_count": 60,
             "locations_mapped": 23
@@ -68,29 +69,25 @@
         },
         "tone": {
           "status": "success",
-          "records_processed": 5603,
-          "completed_at": "2026-12-13T23:05:58.425550+00:00",
+          "records_processed": 4393,
+          "completed_at": "2026-12-14T18:15:23.032486+00:00",
           "metadata": {
-            "emotions_processed": 5603,
-            "media_ranked_sensationalism": 20,
+            "emotions_processed": 4393,
+            "media_ranked_sensationalism": 86,
             "emerging_ngrams_count": 30
           }
         },
         "pipeline_full": {
           "status": "success",
-          "records_processed": 5603,
-          "completed_at": "2026-12-13T23:05:58.926074+00:00",
+          "records_processed": 4393,
+          "completed_at": "2026-12-14T18:14:36.711079+00:00",
           "metadata": {
             "days": 7,
             "modules_executed": [
-              "pulse",
-              "quality",
-              "authorship",
-              "tone",
-              "geopolitics"
+              "tone"
             ],
-            "total_size_kb": 255.39,
-            "total_elapsed_seconds": 28.75
+            "total_size_kb": 148.11,
+            "total_elapsed_seconds": 8.56
           }
         }
       },
@@ -101,7 +98,7 @@
         "test_module": {
           "status": "success",
           "records_processed": 42,
-          "completed_at": "2026-11-22T18:06:26.194456+00:00",
+          "completed_at": "2026-12-14T18:15:14.541663+00:00",
           "metadata": {
             "note": "unit_test"
           }
@@ -621,6 +618,153 @@
       "module": "pipeline_full",
       "status": "success",
       "records_processed": 5603
+    },
+    {
+      "timestamp": "2026-12-14T18:09:53.442981+00:00",
+      "country": "chile",
+      "module": "raw_extraction",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:10:02.353798+00:00",
+      "country": "chile",
+      "module": "pulse",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:10:02.377436+00:00",
+      "country": "chile",
+      "module": "quality",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:10:10.954803+00:00",
+      "country": "chile",
+      "module": "authorship",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:11:42.946610+00:00",
+      "country": "chile",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:12:34.116581+00:00",
+      "country": "chile",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:12:34.205569+00:00",
+      "country": "chile",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:13:06.815771+00:00",
+      "country": "chile",
+      "module": "authorship",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:13:09.677649+00:00",
+      "country": "chile",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:13:18.639196+00:00",
+      "country": "chile",
+      "module": "pulse",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:13:18.703852+00:00",
+      "country": "chile",
+      "module": "quality",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:13:18.715107+00:00",
+      "country": "test_country",
+      "module": "test_module",
+      "status": "success",
+      "records_processed": 42
+    },
+    {
+      "timestamp": "2026-12-14T18:13:26.604982+00:00",
+      "country": "chile",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:14:36.647387+00:00",
+      "country": "chile",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:14:36.711079+00:00",
+      "country": "chile",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:15:02.938605+00:00",
+      "country": "chile",
+      "module": "authorship",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:15:05.653424+00:00",
+      "country": "chile",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:15:14.468185+00:00",
+      "country": "chile",
+      "module": "pulse",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:15:14.526822+00:00",
+      "country": "chile",
+      "module": "quality",
+      "status": "success",
+      "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-14T18:15:14.541663+00:00",
+      "country": "test_country",
+      "module": "test_module",
+      "status": "success",
+      "records_processed": 42
+    },
+    {
+      "timestamp": "2026-12-14T18:15:23.032486+00:00",
+      "country": "chile",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 4393
     }
   ]
 }

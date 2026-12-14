@@ -180,7 +180,9 @@ class TestDashboardBase(unittest.TestCase):
         self.assertIsInstance(view, html.Div)
 
     def test_tone_view(self):
-        """Valida la generación de figuras y componentes de la vista El Tono."""
+        """Valida la generación de figuras ponderadas y componentes de la vista El Tono."""
+        import json
+        from plotly.utils import PlotlyJSONEncoder
         from src.dashboard.data_loader import (
             load_tone_emotions_timeseries,
             load_tone_sensationalism_ranking,
@@ -190,6 +192,15 @@ class TestDashboardBase(unittest.TestCase):
         df_emotions = load_tone_emotions_timeseries()
         fig_emo = build_emotions_timeseries_figure(df_emotions)
         self.assertIsInstance(fig_emo, go.Figure)
+        self.assertGreater(len(fig_emo.data), 0)
+
+        # Verificar ponderación por articles_count en emociones
+        weighted_df = pd.DataFrame([
+            {"date_day": pd.Timestamp("2026-12-10"), "media_name": "a.cl", "articles_count": 99, "emotion": "ira", "intensity": 0.10},
+            {"date_day": pd.Timestamp("2026-12-10"), "media_name": "b.cl", "articles_count": 1, "emotion": "ira", "intensity": 0.90},
+        ])
+        fig_w = build_emotions_timeseries_figure(weighted_df)
+        self.assertAlmostEqual(fig_w.data[0].y[0], 10.8, places=1)
 
         df_sens = load_tone_sensationalism_ranking()
         fig_sens = build_sensationalism_ranking_figure(df_sens)
@@ -199,12 +210,24 @@ class TestDashboardBase(unittest.TestCase):
         fig_gauge = build_pendulum_gauge_figure(df_pen)
         self.assertIsInstance(fig_gauge, go.Figure)
 
+        # Verificar que n-gramas muestren razón 'x' y no '+'% erróneo
+        sample_ng = pd.DataFrame([
+            {"ngram": "caso prueba", "ngram_type": "bigrama", "recent_count": 12, "baseline_count": 1, "growth_ratio": 12.5}
+        ])
+        comp_sample = create_emerging_ngrams_component(sample_ng)
+        comp_str = json.dumps(comp_sample, cls=PlotlyJSONEncoder)
+        self.assertIn("12.5x", comp_str)
+        self.assertNotIn("+12%", comp_str)
+
         df_ngrams = load_tone_emerging_ngrams()
         comp_ng = create_emerging_ngrams_component(df_ngrams)
         self.assertIsInstance(comp_ng, html.Div)
 
         view = create_tone_view()
         self.assertIsInstance(view, html.Div)
+
+        view_empty = create_tone_view(selected_media="medio-inexistente.cl")
+        self.assertIn("Sin registros emocionales", json.dumps(view_empty, cls=PlotlyJSONEncoder))
 
     def test_authorship_view(self):
         """Valida la generación de figuras y componentes de la vista Autoría y Complejidad."""

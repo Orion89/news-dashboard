@@ -21,6 +21,7 @@ from src.pipeline.db import (
     get_duckdb_connection,
     get_latest_valid_date,
     extract_news,
+    normalize_base_domain,
 )
 from src.pipeline.modules.pulse import (
     process_pulse,
@@ -97,20 +98,25 @@ class TestPipeline(unittest.TestCase):
             con.close()
 
     def test_extract_news_sanitized_and_cached(self):
-        """Valida que la extracción genere un DataFrame sanitizado y guarde Parquet."""
-        df = extract_news(country="chile", days=7, force_refresh=False)
+        """Valida normalización a dominio base y carga cacheada/fresca sanitizada."""
+        self.assertEqual(normalize_base_domain("www.meganoticias.cl/shorts"), "meganoticias.cl")
+        self.assertEqual(normalize_base_domain("https://seguro.adnradio.cl/desconectar"), "adnradio.cl")
+        self.assertEqual(normalize_base_domain("diariotalca.cl/bienesnacionales"), "diariotalca.cl")
+
+        df = extract_news(country="chile", days=7, use_cache=True)
 
         self.assertIsInstance(df, pd.DataFrame)
         self.assertGreater(len(df), 0)
         self.assertIn("body_hash", df.columns)
         self.assertEqual(df["body_hash"].duplicated().sum(), 0)
+        self.assertFalse(df["media_name"].str.contains("/").any())
 
         cache_file = RAW_CACHE_DIR / "chile_7d.parquet"
         self.assertTrue(cache_file.exists())
 
     def test_pulse_module(self):
         """Valida la ejecución y consistencia del Módulo 1 (El Pulso)."""
-        df = extract_news(country="chile", days=7)
+        df = extract_news(country="chile", days=7, use_cache=True)
         results = process_pulse(df=df, country="chile", days=7)
 
         # 1. Validar KPIs
@@ -135,7 +141,7 @@ class TestPipeline(unittest.TestCase):
 
     def test_quality_module(self):
         """Valida la ejecución y consistencia del Módulo 5 (Calidad de Datos)."""
-        df = extract_news(country="chile", days=7)
+        df = extract_news(country="chile", days=7, use_cache=True)
         results = process_quality(df=df, country="chile", days=7)
 
         # 1. Validar integridad
@@ -155,7 +161,7 @@ class TestPipeline(unittest.TestCase):
 
     def test_authorship_module(self):
         """Valida la ejecución y consistencia del Módulo 3 (Autoría y Complejidad)."""
-        df = extract_news(country="chile", days=7)
+        df = extract_news(country="chile", days=7, use_cache=True)
         results = process_authorship(df=df, country="chile", days=7)
 
         # 1. Validar Sankey
@@ -172,17 +178,70 @@ class TestPipeline(unittest.TestCase):
 
     def test_tone_module(self):
         """Valida la ejecución y consistencia del Módulo 2 (El Tono)."""
-        df = extract_news(country="chile", days=7)
-        sample_df = df.head(100).copy()
-        results = process_tone(df=sample_df, country="chile", days=7, limit_emotions=100)
+        # 1. Validación unitaria de reglas de péndulo, sensacionalismo, n-gramas y empty guard
+        syn_df = pd.DataFrame([
+            {
+                "id": 1,
+                "media_name": "medio1.cl",
+                "date": pd.Timestamp("2026-12-12 10:00:00"),
+                "body": "El ministro dijo y señaló que el próximo proyecto será clave para el futuro.",
+                "ira": 0.01,
+                "miedo": 0.01,
+            },
+            {
+                "id": 2,
+                "media_name": "medio1.cl",
+                "date": pd.Timestamp("2026-12-13 10:00:00"),
+                "body": "¿Qué ocurrió? ¿Cómo funciona? reforma tributaria avanza hoy.",
+                "ira": 0.01,
+                "miedo": 0.01,
+            },
+            {
+                "id": 3,
+                "media_name": "medio2.cl",
+                "date": pd.Timestamp("2026-12-13 11:00:00"),
+                "body": "¡ESCÁNDALO TOTAL! Crisis extrema y reforma tributaria urgente ¡ALERTA!",
+                "ira": 0.80,
+                "miedo": 0.60,
+            },
+            {
+                "id": 4,
+                "media_name": "medio2.cl",
+                "date": pd.Timestamp("2026-12-13 12:00:00"),
+                "body": "reforma tributaria debate lunes noviembre siguiente nota.",
+                "ira": 0.10,
+                "miedo": 0.10,
+            },
+        ])
+        _, df_pen_syn = calculate_temporal_pendulum(syn_df)
+        # 'dijo'/'señaló' ya no sesgan hacia pasado; predomina futuro ('próximo', 'proyecto', 'será', 'futuro')
+        self.assertGreater(df_pen_syn["total_future"].sum(), df_pen_syn["total_past"].sum())
 
-        # 1. Validar series temporales de emociones
+        df_sen_syn = calculate_sensationalism_index(syn_df)
+        score_m1 = df_sen_syn[df_sen_syn["media_name"] == "medio1.cl"]["avg_sensationalism"].iloc[0]
+        score_m2 = df_sen_syn[df_sen_syn["media_name"] == "medio2.cl"]["avg_sensationalism"].iloc[0]
+        self.assertGreater(score_m2, score_m1)
+
+        df_ng_syn = calculate_emerging_ngrams(syn_df)
+        self.assertIn("reforma tributaria", df_ng_syn["ngram"].values)
+        self.assertNotIn("lunes noviembre", df_ng_syn["ngram"].values)
+        self.assertNotIn("siguiente nota", df_ng_syn["ngram"].values)
+
+        empty_ng = calculate_emerging_ngrams(pd.DataFrame())
+        self.assertTrue(empty_ng.empty)
+        self.assertIn("growth_ratio", empty_ng.columns)
+
+        # 2. Validar ejecución completa sobre el corpus cacheado (sin truncar data/dashboard a 100 filas)
+        df = extract_news(country="chile", days=7, use_cache=True)
+        results = process_tone(df=df, country="chile", days=7)
+
         df_emo = results["emotions_timeseries"]
         self.assertFalse(df_emo.empty)
         self.assertIn("emotion", df_emo.columns)
         self.assertIn("intensity", df_emo.columns)
+        self.assertIn("articles_count", df_emo.columns)
 
-        # 2. Validar archivos en data/dashboard/
+        # Validar archivos en data/dashboard/
         self.assertTrue((DASHBOARD_DIR / "tone_emotions_timeseries.parquet").exists())
         self.assertTrue((DASHBOARD_DIR / "tone_pendulum_daily.parquet").exists())
         self.assertTrue((DASHBOARD_DIR / "tone_sensationalism_ranking.parquet").exists())
@@ -256,7 +315,7 @@ class TestPipeline(unittest.TestCase):
         self.assertIn("city", empty_loc.columns)
 
         # 2. Validar ejecución completa sobre el corpus cacheado (sin recortar dashboard a 100 filas)
-        df = extract_news(country="chile", days=7)
+        df = extract_news(country="chile", days=7, use_cache=True)
         results = process_geopolitics(df=df, country="chile", days=7)
 
         df_prot = results["protagonists"]

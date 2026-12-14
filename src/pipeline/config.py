@@ -22,7 +22,7 @@ except ImportError:
 # Base de datos
 POSTGRES_URI = os.getenv(
     "POSTGRES_URI",
-    "postgresql://postgres:0rioN-689@192.168.1.85:5432/news"
+    "postgresql://postgres:0rioN-689@192.168.1.82:5432/news"
 )
 
 # Rutas de almacenamiento de datos

@@ -1,6 +1,6 @@
 """
 Vista de Análisis Semántico y Editorial: El Tono de la Cobertura.
-Presenta la evolución temporal de emociones (RoBERTuito), el ranking de sensacionalismo,
+Presenta la evolución temporal ponderada de emociones (RoBERTuito), el ranking de sensacionalismo,
 el péndulo temporal Pasado vs Futuro y los n-gramas emergentes (trending topics).
 """
 from __future__ import annotations
@@ -33,17 +33,47 @@ EMOTION_COLORS = {
 }
 
 
-def build_emotions_timeseries_figure(df_emotions: pd.DataFrame) -> go.Figure:
-    """Construye un gráfico multilínea con la intensidad media diaria de emociones."""
-    if df_emotions.empty or "emotion" not in df_emotions.columns:
-        return apply_theme_to_figure(go.Figure(), title="Evolución Temporal de Emociones (RoBERTuito)")
+def _weighted_emotion_agg(df_emotions: pd.DataFrame, group_cols: list[str]) -> pd.DataFrame:
+    """Calcula la intensidad promedio ponderada por articles_count cuando está disponible."""
+    if df_emotions.empty:
+        return pd.DataFrame(columns=group_cols + ["intensity"])
 
-    # Agrupar por fecha y emoción calculando la intensidad media
-    df_agg = (
-        df_emotions.groupby(["date_day", "emotion"], as_index=False)["intensity"]
-        .mean()
-        .sort_values(by="date_day")
-    )
+    if "articles_count" in df_emotions.columns:
+        df_tmp = df_emotions.copy()
+        weights = df_tmp["articles_count"].fillna(1).clip(lower=1)
+        df_tmp["_weighted_val"] = df_tmp["intensity"] * weights
+        df_tmp["_w"] = weights
+        grouped = df_tmp.groupby(group_cols, as_index=False)[["_weighted_val", "_w"]].sum()
+        grouped["intensity"] = grouped["_weighted_val"] / grouped["_w"]
+        return grouped[group_cols + ["intensity"]]
+
+    return df_emotions.groupby(group_cols, as_index=False)["intensity"].mean()
+
+
+def _compute_weighted_pendulum_score(df_pendulum: pd.DataFrame) -> float:
+    """Calcula el balance Pasado (-100) vs Futuro (+100) ponderado por menciones reales."""
+    if df_pendulum.empty:
+        return 0.0
+    if "total_past" in df_pendulum.columns and "total_future" in df_pendulum.columns:
+        total_past = float(df_pendulum["total_past"].sum())
+        total_future = float(df_pendulum["total_future"].sum())
+        denom = total_past + total_future
+        if denom > 0:
+            return round(((total_future - total_past) / denom) * 100.0, 1)
+    if "daily_pendulum_score" in df_pendulum.columns:
+        return round(float(df_pendulum["daily_pendulum_score"].mean()), 1)
+    return 0.0
+
+
+def build_emotions_timeseries_figure(df_emotions: pd.DataFrame) -> go.Figure:
+    """Construye un gráfico multilínea con la intensidad media diaria ponderada de emociones."""
+    if df_emotions.empty or "emotion" not in df_emotions.columns:
+        return apply_theme_to_figure(
+            go.Figure(),
+            title="Evolución Temporal de Emociones (Sin datos para la selección)",
+        )
+
+    df_agg = _weighted_emotion_agg(df_emotions, ["date_day", "emotion"]).sort_values(by="date_day")
 
     fig = go.Figure()
     for emotion_name, df_group in df_agg.groupby("emotion"):
@@ -57,11 +87,14 @@ def build_emotions_timeseries_figure(df_emotions: pd.DataFrame) -> go.Figure:
                 name=label,
                 line=dict(color=color, width=2),
                 marker=dict(size=5),
-                hovertemplate=f"<b>{label}</b>: %{{y:.2f}}%<extra></extra>",
+                hovertemplate=f"<b>{label}</b> (%{{x|%d %b}}): <b>%{{y:.2f}}%</b><extra></extra>",
             )
         )
 
-    fig = apply_theme_to_figure(fig, title="Evolución Temporal de Emociones en Titulares y Leads")
+    fig = apply_theme_to_figure(
+        fig,
+        title="Evolución Temporal de Emociones Afectivas (RoBERTuito • Excluye neutro)",
+    )
     fig.update_layout(
         hovermode="x unified",
         legend=dict(
@@ -74,11 +107,11 @@ def build_emotions_timeseries_figure(df_emotions: pd.DataFrame) -> go.Figure:
         ),
         yaxis=dict(
             rangemode="tozero",
-            title="Intensidad Promedio (%)",
+            title="Intensidad Promedio Ponderada (%)",
             ticksuffix="%",
             gridcolor=THEME_COLORS["border"],
         ),
-        xaxis=dict(title="", showgrid=False),
+        xaxis=dict(title="", showgrid=False, tickformat="%d %b"),
         margin=dict(l=40, r=24, t=40, b=30),
     )
     return fig
@@ -87,9 +120,11 @@ def build_emotions_timeseries_figure(df_emotions: pd.DataFrame) -> go.Figure:
 def build_sensationalism_ranking_figure(df_sensationalism: pd.DataFrame) -> go.Figure:
     """Construye un gráfico de barras horizontales con el ranking de sensacionalismo por medio."""
     if df_sensationalism.empty or "avg_sensationalism" not in df_sensationalism.columns:
-        return apply_theme_to_figure(go.Figure(), title="Índice de Sensacionalismo por Medio")
+        return apply_theme_to_figure(
+            go.Figure(),
+            title="Ranking de Sensacionalismo (Sin muestra suficiente para el medio)",
+        )
 
-    # Tomar top 10 medios ordenados ascendentemente para que el mayor quede arriba
     df_top = df_sensationalism.sort_values(by="avg_sensationalism", ascending=True).tail(10)
 
     fig = go.Figure()
@@ -121,16 +156,12 @@ def build_sensationalism_ranking_figure(df_sensationalism: pd.DataFrame) -> go.F
 
 
 def build_pendulum_gauge_figure(df_pendulum: pd.DataFrame) -> go.Figure:
-    """Construye un velocímetro o indicador del péndulo temporal Pasado (-100) vs Futuro (+100)."""
-    if df_pendulum.empty or "daily_pendulum_score" not in df_pendulum.columns:
-        score = 0.0
-    else:
-        # Puntuación media del periodo
-        score = float(df_pendulum["daily_pendulum_score"].mean())
+    """Construye un indicador velocímetro del péndulo temporal Pasado (-100) vs Futuro (+100)."""
+    score = _compute_weighted_pendulum_score(df_pendulum)
 
     fig = go.Figure(
         go.Indicator(
-            mode="gauge+number+delta",
+            mode="gauge+number",
             value=score,
             number={"suffix": " pts", "font": {"color": THEME_COLORS["text_primary"], "size": 32}},
             gauge={
@@ -140,9 +171,9 @@ def build_pendulum_gauge_figure(df_pendulum: pd.DataFrame) -> go.Figure:
                 "borderwidth": 1,
                 "bordercolor": THEME_COLORS["border"],
                 "steps": [
-                    {"range": [-100, -20], "color": "rgba(239, 68, 68, 0.2)"},   # Pasado / Forense
-                    {"range": [-20, 20], "color": "rgba(100, 116, 139, 0.2)"},   # Equilibrado / Presente
-                    {"range": [20, 100], "color": "rgba(16, 185, 129, 0.2)"},    # Futuro / Prospectivo
+                    {"range": [-100, -20], "color": "rgba(239, 68, 68, 0.2)"},
+                    {"range": [-20, 20], "color": "rgba(100, 116, 139, 0.2)"},
+                    {"range": [20, 100], "color": "rgba(16, 185, 129, 0.2)"},
                 ],
                 "threshold": {
                     "line": {"color": "#FFFFFF", "width": 3},
@@ -153,7 +184,7 @@ def build_pendulum_gauge_figure(df_pendulum: pd.DataFrame) -> go.Figure:
         )
     )
 
-    fig = apply_theme_to_figure(fig, title="Péndulo Temporal: Pasado vs. Futuro")
+    fig = apply_theme_to_figure(fig, title="Péndulo Temporal: Pasado (-100) vs. Futuro (+100)")
     fig.update_layout(
         margin=dict(l=30, r=30, t=50, b=20),
         height=220,
@@ -166,14 +197,13 @@ def create_emerging_ngrams_component(df_ngrams: pd.DataFrame) -> html.Div:
     if df_ngrams.empty:
         return create_empty_state("Sin tendencias", "No se identificaron n-gramas con aceleración.")
 
-    # Tomar top 12 n-gramas por ratio de crecimiento
     sample = df_ngrams.head(12).to_dict("records")
 
     badges = []
     for item in sample:
         term = item.get("ngram", "")
-        growth = item.get("growth_ratio", 0.0)
-        recent_cnt = item.get("recent_count", 0)
+        growth = float(item.get("growth_ratio", 0.0))
+        recent_cnt = int(item.get("recent_count", 0))
 
         badge = html.Div(
             style={
@@ -187,14 +217,15 @@ def create_emerging_ngrams_component(df_ngrams: pd.DataFrame) -> html.Div:
                 "margin": "4px",
                 "fontSize": "12px",
             },
+            title=f"Razón de aceleración {growth:.2f}x ({recent_cnt} artículos en las últimas 36h)",
             children=[
                 html.Span(term, style={"color": THEME_COLORS["text_primary"], "fontWeight": "600"}),
                 html.Span(
-                    f"+{growth:.0f}%" if growth > 0 else f"{growth:.0f}%",
+                    f"{growth:.1f}x",
                     style={"color": THEME_COLORS["status_success"], "fontWeight": "700", "fontSize": "11px"},
                 ),
                 html.Span(
-                    f"({recent_cnt})",
+                    f"({recent_cnt} arts)",
                     style={"color": THEME_COLORS["text_muted"], "fontSize": "10px"},
                 ),
             ],
@@ -209,7 +240,7 @@ def create_emerging_ngrams_component(df_ngrams: pd.DataFrame) -> html.Div:
                 style={"display": "flex", "justifyContent": "space-between", "alignItems": "center", "marginBottom": "12px"},
                 children=[
                     html.H4("Términos y N-Gramas Emergentes", style={"margin": "0", "fontSize": "14px", "fontWeight": "600"}),
-                    html.Span("Aceleración 24-48h", style={"fontSize": "11px", "color": THEME_COLORS["text_muted"]}),
+                    html.Span("Últimas 36h vs base", style={"fontSize": "11px", "color": THEME_COLORS["text_muted"]}),
                 ],
             ),
             html.Div(
@@ -223,7 +254,7 @@ def create_emerging_ngrams_component(df_ngrams: pd.DataFrame) -> html.Div:
 def create_tone_view(selected_media: str | None = None) -> html.Div:
     """
     Ensambla la vista analítica de 'El Tono'.
-    Contiene BANs, evolución de emociones RoBERTuito, ranking de sensacionalismo,
+    Contiene BANs ponderados, evolución de emociones RoBERTuito, ranking de sensacionalismo,
     indicador del péndulo temporal y trending terms.
     """
     df_emotions = load_tone_emotions_timeseries()
@@ -231,20 +262,33 @@ def create_tone_view(selected_media: str | None = None) -> html.Div:
     df_sensationalism = load_tone_sensationalism_ranking()
     df_ngrams = load_tone_emerging_ngrams()
 
-    if selected_media and selected_media != "ALL":
+    is_filtered = bool(selected_media and selected_media != "ALL")
+    if is_filtered:
         df_emotions = filter_by_media(df_emotions, selected_media)
         df_pendulum = filter_by_media(df_pendulum, selected_media)
         df_sensationalism = filter_by_media(df_sensationalism, selected_media)
 
-    # 1. BANs Strip
-    dominant_emotion = "Neutro / Mixto"
+    # 1. BANs Strip (ponderado por volumen real de artículos)
+    dominant_emotion = "Sin datos"
+    dom_note = "Sin registros para la selección"
     if not df_emotions.empty and "emotion" in df_emotions.columns:
-        dom_series = df_emotions.groupby("emotion")["intensity"].mean()
-        if not dom_series.empty:
-            dominant_emotion = dom_series.idxmax().capitalize()
+        df_dom = _weighted_emotion_agg(df_emotions, ["emotion"])
+        if not df_dom.empty:
+            top_row = df_dom.sort_values("intensity", ascending=False).iloc[0]
+            dominant_emotion = str(top_row["emotion"]).capitalize()
+            dom_note = f"RoBERTuito ({top_row['intensity'] * 100:.1f}%, excluye neutro)"
 
-    avg_sens = float(df_sensationalism["avg_sensationalism"].mean()) if not df_sensationalism.empty else 0.0
-    pendulum_score = float(df_pendulum["daily_pendulum_score"].mean()) if not df_pendulum.empty else 0.0
+    avg_sens = 0.0
+    sens_note = "Sin muestra mínima evaluada"
+    if not df_sensationalism.empty and "avg_sensationalism" in df_sensationalism.columns:
+        if "articles_count" in df_sensationalism.columns and df_sensationalism["articles_count"].sum() > 0:
+            weights = df_sensationalism["articles_count"]
+            avg_sens = float((df_sensationalism["avg_sensationalism"] * weights).sum() / weights.sum())
+        else:
+            avg_sens = float(df_sensationalism["avg_sensationalism"].mean())
+        sens_note = f"{len(df_sensationalism)} medios evaluados (escala 0-100)"
+
+    pendulum_score = _compute_weighted_pendulum_score(df_pendulum)
     total_ngrams = len(df_ngrams)
 
     pendulum_label = "Equilibrado"
@@ -260,13 +304,13 @@ def create_tone_view(selected_media: str | None = None) -> html.Div:
             create_kpi_card(
                 label="Emoción Dominante",
                 value=dominant_emotion,
-                note="RoBERTuito fine-tuned GPU",
+                note=dom_note,
                 icon="🎭",
             ),
             create_kpi_card(
                 label="Sensacionalismo Medio",
                 value=f"{avg_sens:.1f} pts",
-                note="Escala ponderada 0-100",
+                note=sens_note,
                 icon="🔥",
             ),
             create_kpi_card(
@@ -278,39 +322,51 @@ def create_tone_view(selected_media: str | None = None) -> html.Div:
             create_kpi_card(
                 label="Términos Emergentes",
                 value=total_ngrams,
-                note="Spike de cobertura 24-48h",
+                note="Tendencia global últimas 36h",
                 icon="⚡",
             ),
         ],
     )
 
     # 2. Main Emotions Timeline
-    fig_emotions = build_emotions_timeseries_figure(df_emotions)
-    emotions_card = html.Div(
-        className="card",
-        style={"marginBottom": "20px", "padding": "16px"},
-        children=[
-            dcc.Graph(
-                id="tone-emotions-graph",
-                figure=fig_emotions,
-                config={"displayModeBar": False, "responsive": True},
-            )
-        ],
-    )
+    if df_emotions.empty:
+        emotions_card = create_empty_state(
+            "Sin registros emocionales",
+            f"No hay artículos procesados en El Tono para '{selected_media}'." if is_filtered else "Ejecute el módulo El Tono.",
+        )
+    else:
+        fig_emotions = build_emotions_timeseries_figure(df_emotions)
+        emotions_card = html.Div(
+            className="card",
+            style={"marginBottom": "20px", "padding": "16px"},
+            children=[
+                dcc.Graph(
+                    id="tone-emotions-graph",
+                    figure=fig_emotions,
+                    config={"displayModeBar": False, "responsive": True},
+                )
+            ],
+        )
 
     # 3. Bottom Row: Sensationalism Ranking + Pendulum & Emerging N-Grams
-    fig_sens = build_sensationalism_ranking_figure(df_sensationalism)
-    sens_card = html.Div(
-        className="card",
-        style={"padding": "16px"},
-        children=[
-            dcc.Graph(
-                id="tone-sensationalism-graph",
-                figure=fig_sens,
-                config={"displayModeBar": False, "responsive": True},
-            )
-        ],
-    )
+    if df_sensationalism.empty:
+        sens_card = create_empty_state(
+            "Sin ranking disponible",
+            f"El medio '{selected_media}' no alcanzó el umbral mínimo de artículos." if is_filtered else "Sin datos de sensacionalismo.",
+        )
+    else:
+        fig_sens = build_sensationalism_ranking_figure(df_sensationalism)
+        sens_card = html.Div(
+            className="card",
+            style={"padding": "16px"},
+            children=[
+                dcc.Graph(
+                    id="tone-sensationalism-graph",
+                    figure=fig_sens,
+                    config={"displayModeBar": False, "responsive": True},
+                )
+            ],
+        )
 
     fig_gauge = build_pendulum_gauge_figure(df_pendulum)
     gauge_card = html.Div(
