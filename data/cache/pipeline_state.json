@@ -1,16 +1,16 @@
 {
   "version": "1.0",
-  "last_updated": "2026-12-14T18:15:23.032486+00:00",
+  "last_updated": "2026-12-16T21:57:51.378561+00:00",
   "countries": {
     "chile": {
       "modules": {
         "raw_extraction": {
           "status": "success",
-          "records_processed": 4393,
-          "completed_at": "2026-12-14T18:09:53.442981+00:00",
+          "records_processed": 4675,
+          "completed_at": "2026-12-16T21:56:14.288431+00:00",
           "metadata": {
             "days": 7,
-            "anchor_date": "2026-12-13 14:47:00",
+            "anchor_date": "2026-12-16 16:55:26",
             "cache_file": "chile_7d.parquet",
             "columns": [
               "id",
@@ -21,47 +21,47 @@
               "body",
               "body_hash"
             ],
-            "unique_base_domains": 122
+            "unique_base_domains": 129
           }
         },
         "pulse": {
           "status": "success",
-          "records_processed": 4393,
-          "completed_at": "2026-12-14T18:15:14.468185+00:00",
+          "records_processed": 4675,
+          "completed_at": "2026-12-16T21:56:23.767246+00:00",
           "metadata": {
-            "recent_24h_volume": 494,
-            "delta_24h_pct": -23.65,
-            "syndication_rate_pct": 5.65,
-            "peak_hours_detected": 8
+            "recent_24h_volume": 1122,
+            "delta_24h_pct": 62.37,
+            "syndication_rate_pct": 4.73,
+            "peak_hours_detected": 7
           }
         },
         "quality": {
           "status": "success",
-          "records_processed": 4393,
-          "completed_at": "2026-12-14T18:15:14.526822+00:00",
+          "records_processed": 4675,
+          "completed_at": "2026-12-16T21:56:23.791455+00:00",
           "metadata": {
-            "total_sources_evaluated": 122,
-            "sources_green": 63,
-            "sources_yellow": 47,
-            "sources_red": 12,
-            "health_score_pct": 51.6
+            "total_sources_evaluated": 129,
+            "sources_green": 95,
+            "sources_yellow": 17,
+            "sources_red": 17,
+            "health_score_pct": 73.6
           }
         },
         "authorship": {
           "status": "success",
-          "records_processed": 4393,
-          "completed_at": "2026-12-14T18:15:02.938605+00:00",
+          "records_processed": 4675,
+          "completed_at": "2026-12-16T21:56:32.536437+00:00",
           "metadata": {
-            "signed_pct": 59.94,
-            "female_ratio_pct": 28.74,
+            "signed_pct": 58.35,
+            "female_ratio_pct": 31.14,
             "top_media_evaluated_readability": 15,
             "top_media_evaluated_pos": 15
           }
         },
         "geopolitics": {
           "status": "success",
-          "records_processed": 4393,
-          "completed_at": "2026-12-14T18:15:05.653424+00:00",
+          "records_processed": 4675,
+          "completed_at": "2026-12-16T21:57:51.294352+00:00",
           "metadata": {
             "protagonists_count": 60,
             "locations_mapped": 23
@@ -69,25 +69,29 @@
         },
         "tone": {
           "status": "success",
-          "records_processed": 4393,
-          "completed_at": "2026-12-14T18:15:23.032486+00:00",
+          "records_processed": 4675,
+          "completed_at": "2026-12-16T21:57:22.644863+00:00",
           "metadata": {
-            "emotions_processed": 4393,
-            "media_ranked_sensationalism": 86,
+            "emotions_processed": 4675,
+            "media_ranked_sensationalism": 85,
             "emerging_ngrams_count": 30
           }
         },
         "pipeline_full": {
           "status": "success",
-          "records_processed": 4393,
-          "completed_at": "2026-12-14T18:14:36.711079+00:00",
+          "records_processed": 4675,
+          "completed_at": "2026-12-16T21:57:51.378561+00:00",
           "metadata": {
             "days": 7,
             "modules_executed": [
-              "tone"
+              "pulse",
+              "quality",
+              "authorship",
+              "tone",
+              "geopolitics"
             ],
-            "total_size_kb": 148.11,
-            "total_elapsed_seconds": 8.56
+            "total_size_kb": 150.93,
+            "total_elapsed_seconds": 101.59
           }
         }
       },
@@ -108,13 +112,6 @@
     }
   },
   "history": [
-    {
-      "timestamp": "2026-11-20T21:32:50.838590+00:00",
-      "country": "chile",
-      "module": "raw_extraction",
-      "status": "success",
-      "records_processed": 5603
-    },
     {
       "timestamp": "2026-11-20T21:32:50.941120+00:00",
       "country": "test_country",
@@ -765,6 +762,55 @@
       "module": "tone",
       "status": "success",
       "records_processed": 4393
+    },
+    {
+      "timestamp": "2026-12-16T21:56:14.288431+00:00",
+      "country": "chile",
+      "module": "raw_extraction",
+      "status": "success",
+      "records_processed": 4675
+    },
+    {
+      "timestamp": "2026-12-16T21:56:23.767246+00:00",
+      "country": "chile",
+      "module": "pulse",
+      "status": "success",
+      "records_processed": 4675
+    },
+    {
+      "timestamp": "2026-12-16T21:56:23.791455+00:00",
+      "country": "chile",
+      "module": "quality",
+      "status": "success",
+      "records_processed": 4675
+    },
+    {
+      "timestamp": "2026-12-16T21:56:32.536437+00:00",
+      "country": "chile",
+      "module": "authorship",
+      "status": "success",
+      "records_processed": 4675
+    },
+    {
+      "timestamp": "2026-12-16T21:57:22.644863+00:00",
+      "country": "chile",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 4675
+    },
+    {
+      "timestamp": "2026-12-16T21:57:51.294352+00:00",
+      "country": "chile",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 4675
+    },
+    {
+      "timestamp": "2026-12-16T21:57:51.378561+00:00",
+      "country": "chile",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 4675
     }
   ]
 }
