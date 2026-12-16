@@ -11,7 +11,9 @@
 
 **NewsPulse** es una plataforma analítica y de inteligencia editorial integral diseñada para monitorear, auditar y explorar la prensa escrita digital en Chile y Latinoamérica. 
 
-La plataforma aborda el ciclo completo del dato: desde la extracción y sanitización de más de **5.600 noticias semanales** provenientes de **725 medios digitales** mediante DuckDB, pasando por la inferencia de *Deep Learning* en GPU (RoBERTuito y spaCy NER), hasta la presentación interactiva en una aplicación web en **Plotly Dash** con diseño contemporáneo *Dark Slate*, 100% desacoplada y lista para despliegue ligero en la nube (Railway).
+Se puede acceder a la aplicación interactiva acá: [NewsPulse](https://news-dashboard-production-f95ca771.up.railway.app/)
+
+La plataforma aborda el ciclo completo del dato: desde la extracción y sanitización de más de noticias semanales provenientes de **725 medios digitales** de hispanoamérica, mediante [Newspaper4k](https://github.com/AndyTheFactory/newspaper4k), con preproceso y limpieza mediante DuckDB, pasando por la inferencia de *Deep Learning* en GPU (RoBERTuito y spaCy NER), hasta la presentación interactiva en una aplicación web en **Plotly Dash** con diseño contemporáneo *Dark Slate*, 100% desacoplada y lista para despliegue ligero en la nube (Railway).
 
 ---
 
@@ -27,10 +29,8 @@ La plataforma aborda el ciclo completo del dato: desde la extracción y sanitiza
    - [5. Inteligencia Geopolítica & Radar de Actores](#5-inteligencia-geopolítica--radar-de-actores)
 4. [El Data Mart Pre-agregado (data/dashboard/)](#-el-data-mart-pre-agregado-datadashboard)
 5. [La Interfaz Web en Plotly Dash](#-la-interfaz-web-en-plotly-dash)
-6. [Instalación y Guía de Uso Local](#-instalación-y-guía-de-uso-local)
-7. [Despliegue Autónomo en Producción (Railway)](#-despliegue-autónomo-en-producción-railway)
-8. [Verificación y Suite de Pruebas](#-verificación-y-suite-de-pruebas)
-9. [Autoría y Contacto](#-autoría-y-contacto)
+6. [Verificación y Suite de Pruebas](#-verificación-y-suite-de-pruebas)
+7. [Autoría y Contacto](#-autoría-y-contacto)
 
 ---
 
@@ -294,7 +294,7 @@ El pipeline genera 19 archivos optimizados que conforman el contrato de datos de
 
 ## 🖥️ La Interfaz Web en Plotly Dash
 
-La aplicación web en [app.py](file:///C:/Users/leomo/coder/ejercicios/visualización de datos/news-dashboard/app.py) implementa un diseño contemporáneo y altamente reactivo:
+La aplicación web en [app.py](./app.py) implementa un diseño contemporáneo y altamente reactivo:
 
 * **Navegación por Pestañas Superiores (Sticky Tabs)**: Evita el scroll infinito organizando el contenido en 5 módulos:
   1. `⚡ El Pulso`: Monitoreo en vivo de volumen, alertas y sindicación.
@@ -304,81 +304,6 @@ La aplicación web en [app.py](file:///C:/Users/leomo/coder/ejercicios/visualiza
   5. `📍 Geopolítica`: Mapa interactivo de Chile y radar de actores de poder.
 * **Filtro Global Reactivo**: Permite seleccionar cualquier medio de comunicación en la cabecera fija para filtrar dinámicamente los gráficos y tablas de todas las vistas, con botón de **Restablecer** a nivel agregado nacional (`ALL`).
 * **Pie de Página Institucional**: Incluye atribución formal de autoría (Leonardo Molina V., 2026), enlace directo al repositorio de GitHub con icono vectorial, perfiles profesionales y descargo de responsabilidad académico.
-
----
-
-## 🚀 Instalación y Guía de Uso Local
-
-### 1. Clonar el Repositorio
-```bash
-git clone https://github.com/Orion89/news-dashboard.git
-cd news-dashboard
-```
-
-### 2. Configurar el Entorno Virtual
-```bash
-python -m venv venv
-# En Windows:
-.\venv\Scripts\activate
-# En Linux / Mac:
-source venv/bin/activate
-```
-
-### 3. Instalar Dependencias
-Para ejecutar el **frontend web y dashboard**:
-```bash
-pip install -r requirements-web.txt
-```
-
-*(Opcional)* Si deseas ejecutar el **pipeline completo de extracción y Deep Learning en GPU**:
-```bash
-pip install -r requirements.txt
-python -m spacy download es_core_news_lg
-```
-
-### 4. Iniciar el Dashboard
-```bash
-python app.py
-```
-Abre tu navegador en: **`http://localhost:8050`**
-
----
-
-## ⚙️ Ejecución del Pipeline de Procesamiento (CLI)
-
-El orquestador unificado [src/pipeline/run.py](file:///C:/Users/leomo/coder/ejercicios/visualización de datos/news-dashboard/src/pipeline/run.py) permite actualizar las métricas:
-
-```powershell
-# Ejecutar todo el pipeline de punta a punta para Chile (7 días):
-python -m src.pipeline.run --country chile --days 7 --module all
-
-# Ejecutar un módulo individual (ej. El Pulso):
-python -m src.pipeline.run --country chile --module pulse
-
-# Forzar re-extracción desde PostgreSQL ignorando la caché cruda:
-python -m src.pipeline.run --country chile --force-refresh
-
-# Validar la integridad del catálogo y exportar el manifiesto:
-python -m src.pipeline.run --module export
-```
-
----
-
-## ☁️ Despliegue Autónomo en Producción (Railway)
-
-La arquitectura desacoplada permite desplegar el dashboard en Railway con un consumo mínimo de recursos y sin costos de bases de datos:
-
-1. **Archivos de Despliegue Incluidos**:
-   * `Procfile`: Declara el comando WSGI de producción:
-     ```
-     web: gunicorn app:server --workers 2 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT
-     ```
-   * `requirements-web.txt`: Dependencias ligeras (`dash`, `plotly`, `pandas`, `pyarrow`, `gunicorn`).
-   * `data/dashboard/`: Los 19 archivos precalculados (~255 KB).
-2. **Pasos en Railway**:
-   * Conecta tu repositorio de GitHub en [Railway.app](https://railway.app/).
-   * En configuración de Build, asigna: `pip install -r requirements-web.txt`.
-   * Railway detectará el `Procfile` y asignará el puerto automáticamente. El servicio arrancará en segundos consumiendo $< 150$ MB de RAM.
 
 ---
 
