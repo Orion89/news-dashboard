@@ -13,7 +13,7 @@
 
 Se puede acceder a la aplicación interactiva acá: [NewsPulse](https://news-dashboard-production-f95ca771.up.railway.app/)
 
-La plataforma aborda el ciclo completo del dato: desde la extracción y sanitización de más de noticias semanales provenientes de **725 medios digitales** de hispanoamérica, mediante [Newspaper4k](https://github.com/AndyTheFactory/newspaper4k), con preproceso y limpieza mediante DuckDB, pasando por la inferencia de *Deep Learning* en GPU (RoBERTuito y spaCy NER), hasta la presentación interactiva en una aplicación web en **Plotly Dash** con diseño contemporáneo *Dark Slate*, 100% desacoplada y lista para despliegue ligero en la nube (Railway).
+La plataforma aborda el ciclo completo del dato: Desde la extracción y sanitización de noticias semanales provenientes de **725 medios digitales** de hispanoamérica, mediante [Newspaper4k](https://github.com/AndyTheFactory/newspaper4k), con preproceso y limpieza mediante DuckDB, pasando por la inferencia haciendo uso de NLTK y métodos de *Deep Learning* en GPU (RoBERTuito y spaCy NER), hasta la presentación interactiva en una aplicación web en **Plotly Dash** con diseño contemporáneo *Dark Slate*, 100% desacoplada.
 
 ---
 
@@ -77,8 +77,7 @@ flowchart TD
 
 ### Decisiones de Diseño Fundamentales:
 1. **Desacoplamiento Operacional (Zero Cloud Database Cost)**:
-   - La base de datos PostgreSQL de scraping reside en red local privada. El servidor web de Dash **no se conecta a la base de datos**.
-   - El pipeline exporta un *Data Mart* consolidado de **19 datasets Parquet/JSON que pesan tan solo 254.95 KB**.
+   - El pipeline de datos exporta un *Data Mart* consolidado de **19 datasets Parquet/JSON que pesan tan solo alrededor 255 KB**.
    - La aplicación web en Railway consume menos de **150 MB de memoria RAM**, arranca en menos de 3 segundos y opera sin requerir GPU ni exponer puertos de bases de datos internas.
 2. **Sanitización de Datos Reales (Defensive Data Engineering)**:
    - Descarte determinístico de fechas corruptas del scraper (e.g., año `0001` límite de PostgreSQL o año `2036` por fallos de parseo RSS).
@@ -86,17 +85,16 @@ flowchart TD
 3. **Checkpoints y Cachés Persistentes por Hash**:
    - Los modelos de PLN intensivos en GPU (RoBERTuito y spaCy NER) almacenan inferencias indexadas por el hash SHA-256 del contenido (`data/cache/emotions_cache.parquet` y `data/cache/ner_cache.parquet`). Si se reejecuta el pipeline, solo se procesan las noticias estrictamente nuevas.
 4. **Sistema de Diseño Perceptual (Anti-Chartjunk)**:
-   - Basado en los principios de `dashboard-ui-engineering`: fondo oscuro contemporáneo (`#0B0F19`), tipografía de ancho fijo `tabular-nums` para valores numéricos, gráficos de barras siempre anclados a cero (*zero-baseline*), y ordenamiento descendente por magnitud métrica en lugar de orden alfabético arbitrario.
+   - Aplicación desarrollada en **Plotly Dash** haciendo uso de IA, interfaz basado en los principios de la *skill* [`dashboard-ui-engineering`](https://github.com/Orion89/data-vis-skills/tree/main/dashboard-ui-engineering) del [mismo autor](https://github.com/Orion89/data-vis-skills): fondo oscuro contemporáneo (`#0B0F19`), tipografía de ancho fijo `tabular-nums` para valores numéricos, gráficos de barras siempre anclados a cero (*zero-baseline*), y ordenamiento descendente por magnitud métrica en lugar de orden alfabético arbitrario.
 
 ---
 
 ## 📊 Estructura del Corpus y Datos Utilizados
 
-El análisis se realiza sobre la tabla territorial de medios chilenos (`news_chile`) con una ventana móvil estándar de **7 días retrospectivos**:
+El análisis se realiza sobre la tabla territorial de medios chilenos (y otros países de Hispanoamérica) con una ventana móvil estándar de **7 días retrospectivos**:
 
-* **Total de Artículos Evaluados**: `5.603` noticias.
 * **Fuentes / Medios Monitoreados**: `725` portales de prensa regional, nacional y temática.
-* **Esquema de Columnas Analizadas**:
+* **Esquema de la base de datos**:
   * `id`: Identificador entero único.
   * `media_name`: Dominio canónico del medio (e.g., `emol.com`, `latercera.com`, `elmostrador.cl`).
   * `url`: Enlace permanente a la noticia.
@@ -120,7 +118,7 @@ Analiza el ritmo y la sincronización con la que los medios inyectan informació
   * **Velocidad Continua Horaria**: Mapeo temporal continuo hora por hora mediante DuckDB `generate_series`. Rellena lagunas informativas con cero noticias para evitar interpolaciones lineales falsas.
   * **Umbral de Alerta "Breaking News" ($\mu + 2\sigma$)**: Detección estadística de horas de alto impacto donde el volumen excede en más de dos desviaciones estándar el promedio semanal (umbral actual: `158.3 noticias/hora`).
   * **Tasa de Sindicación y Cables Repetidos (MinHash LSH)**: Porcentaje de noticias replicadas de forma idéntica o cuasi-idéntica entre múltiples medios usando firmas compactas de MinHash (Jaccard $\ge 0.85$). Revela qué medios aportan contenido original y cuáles dependen de cables de agencias.
-  * **Monitor de Anomalías de Extensión (p01 / p99)**: Detección de artículos atípicos por debajo del percentil 1 (< 1.887 caracteres, micro-cables o errores de extracción) y por sobre el percentil 99 (> 14.352 caracteres, reportajes de fondo o transcripciones completas).
+  * **Monitor de Anomalías de Extensión (p01 / p99)**: Detección de artículos atípicos por debajo del percentil 1 y por sobre el percentil 99.
 
 ```python
 # Ejemplo: Detección de duplicación y sindicación mediante MinHash LSH
@@ -151,7 +149,7 @@ for idx, m in minhashes.items():
 Audita la salud técnica de los scrapers y la integridad del corpus recolectado:
 
 * **Métricas Principales**:
-  * **Health Score Global de Fuentes**: Porcentaje de medios activos sobre el total registrado (`25.5%` activo en la ventana reciente).
+  * **Health Score Global de Fuentes**: Porcentaje de medios activos sobre el total registrado.
   * **Semáforo Operacional**:
     * 🟢 **Fuentes Saludables**: Publicación detectada en las últimas 12 horas.
     * 🟡 **Fuentes con Advertencia**: Inactividad entre 12 y 48 horas.
@@ -186,7 +184,7 @@ Investiga la trazabilidad de los redactores, la presencia femenina y la exigenci
     1. *Cables de Agencia* (EFE, Reuters, AFP, etc.).
     2. *Redacción Institucional / Anónimo* (artículos sin firma o genéricos).
     3. *Firmas Explícitas de Periodistas*.
-  * **Índice de Diversidad de Género en Firmas**: Inferencia probabilística con `gender_guesser` sobre el primer nombre del autor. Para Chile, el `29.68%` de las firmas analizadas corresponden a mujeres.
+  * **Índice de Diversidad de Género en Firmas**: Inferencia probabilística con `gender_guesser` sobre el primer nombre del autor.
   * **Índice de Legibilidad INFLESZ**: Adaptación del índice Flesch al español según la fórmula:
     $$INFLESZ = 206.835 - 1.015 \left(\frac{\text{palabras}}{\text{frases}}\right) - 62.3 \left(\frac{\text{sílabas}}{\text{palabras}}\right)$$
     Categoriza los medios entre "Muy Difícil" (< 55 pts, nivel universitario) hasta "Muy Fácil" (> 80 pts, prensa popular).
@@ -217,7 +215,7 @@ def compute_inflesz(text: str) -> float:
 Aplica modelos de procesamiento de lenguaje natural profundo para medir sesgos emocionales y temporales:
 
 * **Métricas Principales**:
-  * **Evolución Temporal de Emociones (RoBERTuito)**: Fine-tuning en español de RoBERTa para 7 estados afectivos (*alegría, tristeza, ira, miedo, sorpresa, asco, otros*). Se procesa por lotes (*batch size* 64) en GPU RTX 4080 SUPER alcanzando velocidades superiores a **12.000 artículos por segundo**.
+  * **Evolución Temporal de Emociones (RoBERTuito)**: Fine-tuning en español de RoBERTa para 7 estados afectivos (*alegría, tristeza, ira, miedo, sorpresa, asco, otros*).
   * **El Péndulo Temporal (Memoria vs. Futuro)**: Balance de orientación temporal de -100 (100% pasado/forense) a +100 (100% prospectivo/proyectos):
     $$Score_{péndulo} = 100 \times \frac{N_{futuro} - N_{pasado}}{N_{futuro} + N_{pasado}}$$
   * **Índice de Sensacionalismo Ponderado**: Cruce analítico compuesto por tres factores:
@@ -245,7 +243,7 @@ def predict_emotions_batch(texts: list[str]) -> list[dict]:
 Mapea la distribución territorial y los principales agentes de poder mencionados en las noticias:
 
 * **Métricas Principales**:
-  * **Distribución Territorial de Noticias (Chile)**: Geocodificación de localidades y comunas con representación en mapa `scatter_geo` centrado en coordenadas nacionales (-35.67, -71.54).
+  * **Distribución Territorial de Noticias (Chile)**: Geocodificación de localidades con representación en mapa `scatter_geo` centrado en coordenadas nacionales (-35.67, -71.54, para el caso de Chile).
   * **Radar de Protagonistas (spaCy NER)**: Extracción automática sobre titulares y bajadas utilizando el modelo neuronal `es_core_news_lg`, categorizando en:
     * **Figuras Públicas (`PER`)**: Líderes políticos, ministros, autoridades judiciales y figuras públicas.
     * **Instituciones y Organizaciones (`ORG`)**: Ministerios, partidos, fiscalías, policías y corporaciones.
@@ -294,7 +292,7 @@ El pipeline genera 19 archivos optimizados que conforman el contrato de datos de
 
 ## 🖥️ La Interfaz Web en Plotly Dash
 
-La aplicación web en [app.py](./app.py) implementa un diseño contemporáneo y altamente reactivo:
+La aplicación web en [app.py](./app.py) implementa un diseño contemporáneo y altamente reactivo, desarrollada con asistencia de LLM:
 
 * **Navegación por Pestañas Superiores (Sticky Tabs)**: Evita el scroll infinito organizando el contenido en 5 módulos:
   1. `⚡ El Pulso`: Monitoreo en vivo de volumen, alertas y sindicación.
@@ -303,7 +301,6 @@ La aplicación web en [app.py](./app.py) implementa un diseño contemporáneo y 
   4. `✍️ Autoría`: Sankey de trazabilidad, diversidad de género y legibilidad.
   5. `📍 Geopolítica`: Mapa interactivo de Chile y radar de actores de poder.
 * **Filtro Global Reactivo**: Permite seleccionar cualquier medio de comunicación en la cabecera fija para filtrar dinámicamente los gráficos y tablas de todas las vistas, con botón de **Restablecer** a nivel agregado nacional (`ALL`).
-* **Pie de Página Institucional**: Incluye atribución formal de autoría (Leonardo Molina V., 2026), enlace directo al repositorio de GitHub con icono vectorial, perfiles profesionales y descargo de responsabilidad académico.
 
 ---
 
@@ -342,4 +339,4 @@ Desarrollado por **Leonardo Molina V.** (2026).
 * **Repositorio del Proyecto**: [https://github.com/Orion89/news-dashboard](https://github.com/Orion89/news-dashboard)
 * **LinkedIn**: [Leonardo Molina V.](https://www.linkedin.com/in/leonardo-molina-v-68a601183/)
 
-> **Aviso Académico**: Este software y sus análisis forman parte de un proyecto de investigación y desarrollo académico en periodismo de datos y procesamiento de lenguaje natural. El autor no se hace responsable del mal uso del contenido, métricas, inferencias automatizadas o interpretaciones derivadas.
+> **Aviso**: Este software y sus análisis forman parte de un proyecto de investigación y desarrollo académico en periodismo de datos y procesamiento de lenguaje natural. El autor no se hace responsable del mal uso del contenido, métricas, inferencias automatizadas o interpretaciones derivadas.
