@@ -41,47 +41,47 @@
     {
       "source": 0,
       "target": 1,
-      "value": 149,
+      "value": 150,
       "label": "Cables de agencia"
     },
     {
       "source": 0,
       "target": 2,
-      "value": 1798,
+      "value": 1754,
       "label": "Sin firma explícita"
     },
     {
       "source": 0,
       "target": 3,
-      "value": 2728,
+      "value": 2638,
       "label": "Artículos firmados"
     },
     {
       "source": 3,
       "target": 4,
-      "value": 1455,
+      "value": 1450,
       "label": "Firmados por hombres"
     },
     {
       "source": 3,
       "target": 5,
-      "value": 658,
+      "value": 596,
       "label": "Firmados por mujeres"
     },
     {
       "source": 3,
       "target": 6,
-      "value": 615,
+      "value": 592,
       "label": "Firma no identificable"
     }
   ],
   "counts": {
-    "total": 4675,
-    "agencia": 149,
-    "anonimo": 1798,
-    "firmado": 2728,
-    "hombre": 1455,
-    "mujer": 658,
-    "no_identificado": 615
+    "total": 4542,
+    "agencia": 150,
+    "anonimo": 1754,
+    "firmado": 2638,
+    "hombre": 1450,
+    "mujer": 596,
+    "no_identificado": 592
   }
 }
