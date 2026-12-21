@@ -1,6 +1,6 @@
 """
-Vista de Inteligencia Geopolítica: Mapa de Chile y Radar de Protagonistas.
-Presenta la geolocalización de noticias en comunas/regiones mediante scatter_geo,
+Vista de Inteligencia Geopolítica: Mapa Dinámico por País y Radar de Protagonistas.
+Presenta la geolocalización de noticias en ciudades/regiones mediante scatter_geo,
 y el ranking de figuras públicas (PER) e instituciones/organizaciones (ORG) extraídas con spaCy NER.
 """
 from __future__ import annotations
@@ -9,7 +9,13 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import html, dcc
 
-from src.dashboard.config import THEME_COLORS, apply_theme_to_figure
+from src.dashboard.config import (
+    COUNTRY_DISPLAY_NAMES,
+    COUNTRY_GEO_VIEWPORTS,
+    DEFAULT_COUNTRY,
+    THEME_COLORS,
+    apply_theme_to_figure,
+)
 from src.dashboard.data_loader import (
     load_geopolitics_locations,
     load_geopolitics_protagonists,
@@ -31,10 +37,20 @@ def _filter_by_entity_type(df_protagonists: pd.DataFrame, entity_type: str) -> p
     return df_protagonists[df_protagonists["type"].isin(valid_labels)].copy()
 
 
-def build_locations_map_figure(df_locations: pd.DataFrame) -> go.Figure:
-    """Construye el mapa de dispersión geoespacial de Chile (scatter_geo)."""
+def build_locations_map_figure(
+    df_locations: pd.DataFrame,
+    country: str = DEFAULT_COUNTRY,
+) -> go.Figure:
+    """Construye el mapa de dispersión geoespacial centrado dinámicamente en el país activo."""
+    country_key = (country or DEFAULT_COUNTRY).lower().strip()
+    country_label = COUNTRY_DISPLAY_NAMES.get(country_key, country_key.title())
+    viewport = COUNTRY_GEO_VIEWPORTS.get(country_key, COUNTRY_GEO_VIEWPORTS[DEFAULT_COUNTRY])
+
     if df_locations.empty or "latitude" not in df_locations.columns:
-        return apply_theme_to_figure(go.Figure(), title="Foco Geográfico de la Cobertura")
+        return apply_theme_to_figure(
+            go.Figure(),
+            title=f"Distribución Territorial de Noticias ({country_label})",
+        )
 
     fig = go.Figure()
 
@@ -61,12 +77,12 @@ def build_locations_map_figure(df_locations: pd.DataFrame) -> go.Figure:
         )
     )
 
-    fig = apply_theme_to_figure(fig, title="Distribución Territorial de Noticias (Chile)")
+    fig = apply_theme_to_figure(fig, title=f"Distribución Territorial de Noticias ({country_label})")
     fig.update_geos(
-        scope="south america",
+        scope=viewport["scope"],
         fitbounds=False,
-        center=dict(lat=-35.6751, lon=-71.5430),
-        projection_scale=2.7,
+        center=viewport["center"],
+        projection_scale=viewport["projection_scale"],
         showcountries=True,
         countrycolor=THEME_COLORS["border"],
         showland=True,
@@ -75,8 +91,8 @@ def build_locations_map_figure(df_locations: pd.DataFrame) -> go.Figure:
         oceancolor="#0B0F19",
         showlakes=False,
         bgcolor="rgba(0,0,0,0)",
-        lonaxis=dict(range=[-76, -66]),
-        lataxis=dict(range=[-56, -17]),
+        lonaxis=dict(range=viewport["lonaxis"]),
+        lataxis=dict(range=viewport["lataxis"]),
     )
     fig.update_layout(
         margin=dict(l=10, r=10, t=40, b=10),
@@ -94,7 +110,6 @@ def build_protagonists_figure(df_protagonists: pd.DataFrame, entity_type: str = 
     if df_filtered.empty:
         return apply_theme_to_figure(go.Figure(), title=f"Top Protagonistas: {title_suffix}")
 
-    # Tomar top 10 ordenado ascendente para que el mayor quede arriba
     df_top = df_filtered.sort_values(by="total_mentions", ascending=True).tail(10)
 
     fig = go.Figure()
@@ -122,13 +137,19 @@ def build_protagonists_figure(df_protagonists: pd.DataFrame, entity_type: str = 
     return fig
 
 
-def create_geopolitics_view(selected_media: str | None = None) -> html.Div:
+def create_geopolitics_view(
+    selected_media: str | None = None,
+    country: str = DEFAULT_COUNTRY,
+) -> html.Div:
     """
-    Ensambla la vista analítica de 'Inteligencia Geopolítica'.
-    Contiene mapa de Chile (scatter_geo) y radar de actores (PER y ORG) a nivel consolidado global.
+    Ensambla la vista analítica de 'Inteligencia Geopolítica' para el país seleccionado.
+    Contiene mapa (scatter_geo) y radar de actores (PER y ORG) a nivel consolidado del país.
     """
-    df_locations = load_geopolitics_locations()
-    df_protagonists = load_geopolitics_protagonists()
+    country_key = (country or DEFAULT_COUNTRY).lower().strip()
+    country_label = COUNTRY_DISPLAY_NAMES.get(country_key, country_key.title())
+
+    df_locations = load_geopolitics_locations(country=country_key)
+    df_protagonists = load_geopolitics_protagonists(country=country_key)
 
     df_per = _filter_by_entity_type(df_protagonists, "PER")
     df_org = _filter_by_entity_type(df_protagonists, "ORG")
@@ -154,7 +175,7 @@ def create_geopolitics_view(selected_media: str | None = None) -> html.Div:
             create_kpi_card(
                 label="Localidades Monitoreadas",
                 value=total_locations,
-                note="Ciudades y regiones chilenas geocodificadas",
+                note=f"Ciudades y regiones de {country_label}",
                 icon="📍",
             ),
             create_kpi_card(
@@ -192,7 +213,7 @@ def create_geopolitics_view(selected_media: str | None = None) -> html.Div:
                 children=[
                     html.Span("ℹ️"),
                     html.Span(
-                        f"Filtro '{selected_media}' activo: la vista de Geopolítica muestra el consolidado nacional del corpus.",
+                        f"Filtro '{selected_media}' activo: la vista de Geopolítica muestra el consolidado nacional de {country_label}.",
                     ),
                 ],
             )
@@ -203,25 +224,31 @@ def create_geopolitics_view(selected_media: str | None = None) -> html.Div:
     if df_locations.empty and df_protagonists.empty:
         children_blocks.append(
             create_empty_state(
-                "Sin datos geopolíticos",
-                "Ejecute el módulo de geopolítica del pipeline para poblar el mapa y el radar de actores.",
+                f"Sin datos geopolíticos para {country_label}",
+                f"Ejecute el pipeline para '--country {country_key}' para poblar el mapa y el radar de actores.",
             )
         )
         return html.Div(className="view-container", children=children_blocks)
 
     # 2. Main Content: Map (col-5) + Protagonists (col-7)
-    fig_map = build_locations_map_figure(df_locations)
-    map_card = html.Div(
-        className="card",
-        style={"padding": "16px", "height": "100%"},
-        children=[
-            dcc.Graph(
-                id="geopolitics-map-graph",
-                figure=fig_map,
-                config={"displayModeBar": False, "responsive": True},
-            )
-        ],
-    )
+    if df_locations.empty:
+        map_card = create_empty_state(
+            f"Sin localidades mapeadas en {country_label}",
+            "No se detectaron ciudades del catálogo geográfico en las noticias recientes.",
+        )
+    else:
+        fig_map = build_locations_map_figure(df_locations, country=country_key)
+        map_card = html.Div(
+            className="card",
+            style={"padding": "16px", "height": "100%"},
+            children=[
+                dcc.Graph(
+                    id="geopolitics-map-graph",
+                    figure=fig_map,
+                    config={"displayModeBar": False, "responsive": True},
+                )
+            ],
+        )
 
     fig_per = build_protagonists_figure(df_protagonists, entity_type="PER")
     fig_org = build_protagonists_figure(df_protagonists, entity_type="ORG")

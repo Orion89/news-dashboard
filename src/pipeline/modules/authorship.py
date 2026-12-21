@@ -20,7 +20,7 @@ from nltk.tokenize import sent_tokenize, word_tokenize
 from nltk import pos_tag
 from nltk.corpus import stopwords
 
-from src.pipeline.config import DASHBOARD_DIR
+from src.pipeline.config import get_dashboard_dir
 from src.pipeline.db import extract_news
 from src.pipeline.state import record_module_run
 
@@ -279,6 +279,14 @@ def calculate_readability(
                 "sample_text": sample_excerpt,
             })
 
+    if not results:
+        return pd.DataFrame(
+            columns=[
+                "media_name", "articles_evaluated", "mean_inflesz",
+                "mean_schooling_years", "readability_category", "sample_text",
+            ]
+        )
+
     df_readability = pd.DataFrame(results).sort_values("mean_schooling_years", ascending=False).reset_index(drop=True)
     return df_readability
 
@@ -357,6 +365,14 @@ def calculate_discourse_pos(
             "top_verbs": ", ".join(w for w, _ in verb_counter.most_common(3)),
         })
 
+    if not results:
+        return pd.DataFrame(
+            columns=[
+                "media_name", "articles_analyzed", "adj_pct", "noun_pct",
+                "verb_pct", "discourse_profile", "top_adjectives", "top_nouns", "top_verbs",
+            ]
+        )
+
     df_pos = pd.DataFrame(results).sort_values("adj_pct", ascending=False).reset_index(drop=True)
     return df_pos
 
@@ -382,14 +398,15 @@ def process_authorship(
     # 3. Estructura del Discurso POS
     df_pos = calculate_discourse_pos(df)
 
-    # Exportar a data/dashboard/
-    with open(DASHBOARD_DIR / "authorship_sankey.json", "w", encoding="utf-8") as f:
+    # Exportar a data/dashboard/<country>/
+    out_dir = get_dashboard_dir(country)
+    with open(out_dir / "authorship_sankey.json", "w", encoding="utf-8") as f:
         json.dump(sankey_data, f, ensure_ascii=False, indent=2)
 
-    pd.DataFrame([gender_kpis]).to_parquet(DASHBOARD_DIR / "authorship_gender_kpis.parquet", index=False)
-    df_media_stats.to_parquet(DASHBOARD_DIR / "authorship_media_stats.parquet", index=False)
-    df_readability.to_parquet(DASHBOARD_DIR / "authorship_readability.parquet", index=False)
-    df_pos.to_parquet(DASHBOARD_DIR / "authorship_pos_distribution.parquet", index=False)
+    pd.DataFrame([gender_kpis]).to_parquet(out_dir / "authorship_gender_kpis.parquet", index=False)
+    df_media_stats.to_parquet(out_dir / "authorship_media_stats.parquet", index=False)
+    df_readability.to_parquet(out_dir / "authorship_readability.parquet", index=False)
+    df_pos.to_parquet(out_dir / "authorship_pos_distribution.parquet", index=False)
 
     # Registrar checkpoint
     record_module_run(

@@ -9,7 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import html, dcc
 
-from src.dashboard.config import THEME_COLORS, apply_theme_to_figure
+from src.dashboard.config import DEFAULT_COUNTRY, THEME_COLORS, apply_theme_to_figure
 from src.dashboard.data_loader import (
     load_pulse_kpis,
     load_hourly_velocity,
@@ -223,15 +223,18 @@ def create_pulse_anomalies_component(df_anomalies: pd.DataFrame) -> html.Div:
     )
 
 
-def create_pulse_view(selected_media: str | None = None) -> html.Div:
+def create_pulse_view(
+    selected_media: str | None = None,
+    country: str = DEFAULT_COUNTRY,
+) -> html.Div:
     """
     Ensambla la vista operacional de 'El Pulso'.
     Contiene BANs, gráfico continuo de velocidad, ranking de sindicación y anomalías.
     """
-    kpis = load_pulse_kpis()
-    df_velocity = load_hourly_velocity()
-    df_syndication = load_syndication_media()
-    df_anomalies = load_length_anomalies()
+    kpis = load_pulse_kpis(country=country)
+    df_velocity = load_hourly_velocity(country=country)
+    df_syndication = load_syndication_media(country=country)
+    df_anomalies = load_length_anomalies(country=country)
 
     if selected_media and selected_media != "ALL":
         df_syndication = filter_by_media(df_syndication, selected_media)

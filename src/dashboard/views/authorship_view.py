@@ -9,7 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import html, dcc
 
-from src.dashboard.config import THEME_COLORS, apply_theme_to_figure
+from src.dashboard.config import DEFAULT_COUNTRY, THEME_COLORS, apply_theme_to_figure
 from src.dashboard.data_loader import (
     load_authorship_sankey,
     load_authorship_gender_kpis,
@@ -181,15 +181,18 @@ def build_pos_distribution_figure(df_pos: pd.DataFrame) -> go.Figure:
     return fig
 
 
-def create_authorship_view(selected_media: str | None = None) -> html.Div:
+def create_authorship_view(
+    selected_media: str | None = None,
+    country: str = DEFAULT_COUNTRY,
+) -> html.Div:
     """
     Ensambla la vista analítica de 'Autoría y Complejidad'.
     Contiene BANs de género y firma, diagrama Sankey interactivo, legibilidad INFLESZ y POS.
     """
-    sankey_data = load_authorship_sankey()
-    gender_kpis = load_authorship_gender_kpis()
-    df_readability = load_authorship_readability()
-    df_pos = load_authorship_pos_distribution()
+    sankey_data = load_authorship_sankey(country=country)
+    gender_kpis = load_authorship_gender_kpis(country=country)
+    df_readability = load_authorship_readability(country=country)
+    df_pos = load_authorship_pos_distribution(country=country)
 
     if selected_media and selected_media != "ALL":
         df_readability = filter_by_media(df_readability, selected_media)

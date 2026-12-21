@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 from datasketch import MinHash, MinHashLSH
 
-from src.pipeline.config import DASHBOARD_DIR
+from src.pipeline.config import get_dashboard_dir
 from src.pipeline.db import extract_news
 from src.pipeline.state import record_module_run
 
@@ -302,13 +302,14 @@ def process_pulse(
     kpis["p01_char_threshold"] = length_thresholds["p_low_threshold"]
     kpis["p99_char_threshold"] = length_thresholds["p_high_threshold"]
 
-    # Exportar a data/dashboard/
+    # Exportar a data/dashboard/<country>/
+    out_dir = get_dashboard_dir(country)
     df_kpis = pd.DataFrame([kpis])
-    df_kpis.to_parquet(DASHBOARD_DIR / "pulse_kpis.parquet", index=False)
-    df_hourly_overall.to_parquet(DASHBOARD_DIR / "pulse_hourly_velocity.parquet", index=False)
-    df_hourly_top.to_parquet(DASHBOARD_DIR / "pulse_hourly_top_media.parquet", index=False)
-    df_syndication_media.to_parquet(DASHBOARD_DIR / "pulse_syndication_by_media.parquet", index=False)
-    df_anomalies.to_parquet(DASHBOARD_DIR / "pulse_length_anomalies.parquet", index=False)
+    df_kpis.to_parquet(out_dir / "pulse_kpis.parquet", index=False)
+    df_hourly_overall.to_parquet(out_dir / "pulse_hourly_velocity.parquet", index=False)
+    df_hourly_top.to_parquet(out_dir / "pulse_hourly_top_media.parquet", index=False)
+    df_syndication_media.to_parquet(out_dir / "pulse_syndication_by_media.parquet", index=False)
+    df_anomalies.to_parquet(out_dir / "pulse_length_anomalies.parquet", index=False)
 
     # Registrar checkpoint
     record_module_run(

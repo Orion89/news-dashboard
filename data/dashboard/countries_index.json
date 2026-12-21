@@ -1,0 +1,24 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-12-21T23:24:38.288968+00:00",
+  "default_country": "chile",
+  "total_countries": 2,
+  "countries": [
+    {
+      "code": "chile",
+      "label": "Chile",
+      "window_days": 7,
+      "generated_at": "2026-12-21T23:24:38.265809+00:00",
+      "total_size_kb": 148.88,
+      "status": "complete"
+    },
+    {
+      "code": "argentina",
+      "label": "Argentina",
+      "window_days": 7,
+      "generated_at": "2026-12-21T23:24:00.915748+00:00",
+      "total_size_kb": 135.14,
+      "status": "complete"
+    }
+  ]
+}

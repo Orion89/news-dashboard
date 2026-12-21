@@ -9,7 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import html, dcc
 
-from src.dashboard.config import THEME_COLORS, apply_theme_to_figure
+from src.dashboard.config import DEFAULT_COUNTRY, THEME_COLORS, apply_theme_to_figure
 from src.dashboard.data_loader import (
     load_tone_emotions_timeseries,
     load_tone_pendulum_daily,
@@ -251,16 +251,19 @@ def create_emerging_ngrams_component(df_ngrams: pd.DataFrame) -> html.Div:
     )
 
 
-def create_tone_view(selected_media: str | None = None) -> html.Div:
+def create_tone_view(
+    selected_media: str | None = None,
+    country: str = DEFAULT_COUNTRY,
+) -> html.Div:
     """
     Ensambla la vista analítica de 'El Tono'.
     Contiene BANs ponderados, evolución de emociones RoBERTuito, ranking de sensacionalismo,
     indicador del péndulo temporal y trending terms.
     """
-    df_emotions = load_tone_emotions_timeseries()
-    df_pendulum = load_tone_pendulum_daily()
-    df_sensationalism = load_tone_sensationalism_ranking()
-    df_ngrams = load_tone_emerging_ngrams()
+    df_emotions = load_tone_emotions_timeseries(country=country)
+    df_pendulum = load_tone_pendulum_daily(country=country)
+    df_sensationalism = load_tone_sensationalism_ranking(country=country)
+    df_ngrams = load_tone_emerging_ngrams(country=country)
 
     is_filtered = bool(selected_media and selected_media != "ALL")
     if is_filtered:

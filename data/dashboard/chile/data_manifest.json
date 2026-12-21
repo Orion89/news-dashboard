@@ -1,11 +1,12 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-20T21:53:26.641800+00:00",
+  "generated_at": "2026-12-21T23:24:38.265809+00:00",
   "country": "chile",
+  "country_label": "Chile",
   "window_days": 7,
   "total_datasets": 19,
-  "total_size_bytes": 152440,
-  "total_size_kb": 148.87,
+  "total_size_bytes": 152457,
+  "total_size_kb": 148.88,
   "status": "complete",
   "datasets": {
     "pulse_kpis.parquet": {
@@ -197,8 +198,8 @@
       "format": "parquet",
       "exists": true,
       "rows": 15,
-      "size_bytes": 7593,
-      "size_kb": 7.42,
+      "size_bytes": 7588,
+      "size_kb": 7.41,
       "columns": [
         "media_name",
         "articles_evaluated",
@@ -214,7 +215,7 @@
       "format": "parquet",
       "exists": true,
       "rows": 15,
-      "size_bytes": 7447,
+      "size_bytes": 7443,
       "size_kb": 7.27,
       "columns": [
         "media_name",
@@ -285,8 +286,8 @@
       "format": "parquet",
       "exists": true,
       "rows": 30,
-      "size_bytes": 4294,
-      "size_kb": 4.19,
+      "size_bytes": 4324,
+      "size_kb": 4.22,
       "columns": [
         "ngram",
         "ngram_type",
@@ -316,8 +317,8 @@
       "format": "parquet",
       "exists": true,
       "rows": 23,
-      "size_bytes": 5024,
-      "size_kb": 4.91,
+      "size_bytes": 5020,
+      "size_kb": 4.9,
       "columns": [
         "city",
         "region",

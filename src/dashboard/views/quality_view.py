@@ -9,7 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import html, dcc, dash_table
 
-from src.dashboard.config import THEME_COLORS, apply_theme_to_figure
+from src.dashboard.config import DEFAULT_COUNTRY, THEME_COLORS, apply_theme_to_figure
 from src.dashboard.data_loader import (
     load_quality_summary,
     load_quality_corpus_integrity,
@@ -166,14 +166,17 @@ def create_sources_health_table(df_sources: pd.DataFrame) -> dash_table.DataTabl
     )
 
 
-def create_quality_view(selected_media: str | None = None) -> html.Div:
+def create_quality_view(
+    selected_media: str | None = None,
+    country: str = DEFAULT_COUNTRY,
+) -> html.Div:
     """
     Ensambla la vista operacional de 'Calidad de Datos'.
     Contiene semáforo de scrapers, barra de completitud de campos y directorio interactivo.
     """
-    summary = load_quality_summary()
-    df_integrity = load_quality_corpus_integrity()
-    df_sources = load_quality_sources_health()
+    summary = load_quality_summary(country=country)
+    df_integrity = load_quality_corpus_integrity(country=country)
+    df_sources = load_quality_sources_health(country=country)
 
     if selected_media and selected_media != "ALL":
         df_sources = filter_by_media(df_sources, selected_media)

@@ -1,7 +1,7 @@
 """
-Compilador, validador de integridad y generador de manifiesto para el News Dashboard.
-Verifica que los 19 datasets requeridos en data/dashboard/ existan, tengan esquemas válidos
-y genera data_manifest.json como contrato de datos para la aplicación Plotly Dash.
+Compilador, validador de integridad y generador de manifiesto por país e índice global para el News Dashboard.
+Verifica que los 19 datasets requeridos en data/dashboard/<country>/ existan, tengan esquemas válidos
+y genera data_manifest.json junto con countries_index.json como contrato de datos para Plotly Dash.
 """
 from __future__ import annotations
 
@@ -11,7 +11,12 @@ from pathlib import Path
 from typing import Any
 import pandas as pd
 
-from src.pipeline.config import DASHBOARD_DIR
+from src.pipeline.config import (
+    COUNTRY_DISPLAY_NAMES,
+    DASHBOARD_DIR,
+    DEFAULT_COUNTRY,
+    get_dashboard_dir,
+)
 
 # Catálogo oficial de datasets requeridos para el News Dashboard
 REQUIRED_DATASETS: dict[str, dict[str, Any]] = {
@@ -182,49 +187,51 @@ def get_dataset_metadata(filepath: Path) -> dict[str, Any]:
     return {"exists": True, "rows": 0, "size_bytes": size_bytes, "columns": []}
 
 
-def verify_dashboard_integrity() -> tuple[bool, list[str]]:
+def verify_dashboard_integrity(country: str = DEFAULT_COUNTRY) -> tuple[bool, list[str]]:
     """
-    Verifica que todos los datasets requeridos existan y cumplan con las columnas esperadas.
-    Retorna (is_valid, list_of_errors).
+    Verifica que todos los datasets requeridos existan en data/dashboard/<country>/
+    y cumplan con las columnas esperadas. Retorna (is_valid, list_of_errors).
     """
+    country_dir = get_dashboard_dir(country)
     errors = []
     for filename, spec in REQUIRED_DATASETS.items():
-        filepath = DASHBOARD_DIR / filename
+        filepath = country_dir / filename
         if not filepath.exists():
-            errors.append(f"Falta archivo requerido: {filename}")
+            errors.append(f"[{country}] Falta archivo requerido: {filename}")
             continue
 
         meta = get_dataset_metadata(filepath)
         if meta.get("size_bytes", 0) == 0:
-            errors.append(f"Archivo vacío (0 bytes): {filename}")
+            errors.append(f"[{country}] Archivo vacío (0 bytes): {filename}")
             continue
 
         if "error" in meta:
-            errors.append(f"Error al leer {filename}: {meta['error']}")
+            errors.append(f"[{country}] Error al leer {filename}: {meta['error']}")
             continue
 
-        # Validar columnas mínimas requeridas
         expected = set(spec.get("expected_columns", []))
         found = set(meta.get("columns", []))
         missing_cols = expected - found
         if missing_cols:
             errors.append(
-                f"Columnas faltantes en {filename}: {sorted(missing_cols)}"
+                f"[{country}] Columnas faltantes en {filename}: {sorted(missing_cols)}"
             )
 
     return len(errors) == 0, errors
 
 
-def generate_manifest(country: str = "chile", days: int = 7) -> dict[str, Any]:
+def generate_manifest(country: str = DEFAULT_COUNTRY, days: int = 7) -> dict[str, Any]:
     """
-    Genera el archivo data_manifest.json en data/dashboard/,
-    documentando el catálogo completo de datasets, esquemas y metadatos.
+    Genera el archivo data_manifest.json en data/dashboard/<country>/,
+    documentando el catálogo completo de datasets, esquemas y metadatos del país.
     """
+    country_key = country.lower().strip()
+    country_dir = get_dashboard_dir(country_key)
     catalog: dict[str, Any] = {}
     total_bytes = 0
 
     for filename, spec in REQUIRED_DATASETS.items():
-        filepath = DASHBOARD_DIR / filename
+        filepath = country_dir / filename
         meta = get_dataset_metadata(filepath)
         size = meta.get("size_bytes", 0)
         total_bytes += size
@@ -243,7 +250,8 @@ def generate_manifest(country: str = "chile", days: int = 7) -> dict[str, Any]:
     manifest = {
         "version": "1.0",
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "country": country,
+        "country": country_key,
+        "country_label": COUNTRY_DISPLAY_NAMES.get(country_key, country_key.replace("_", " ").title()),
         "window_days": days,
         "total_datasets": len(catalog),
         "total_size_bytes": total_bytes,
@@ -252,16 +260,75 @@ def generate_manifest(country: str = "chile", days: int = 7) -> dict[str, Any]:
         "datasets": catalog,
     }
 
-    manifest_file = DASHBOARD_DIR / "data_manifest.json"
+    manifest_file = country_dir / "data_manifest.json"
     with open(manifest_file, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2, ensure_ascii=False)
 
     return manifest
 
 
-def print_dashboard_catalog(manifest: dict[str, Any] | None = None) -> None:
+def generate_countries_index() -> dict[str, Any]:
+    """
+    Escanea las subcarpetas de data/dashboard/ con data_manifest.json y genera
+    data/dashboard/countries_index.json para el selector multi-país de Plotly Dash.
+    """
+    countries_list: list[dict[str, Any]] = []
+
+    if DASHBOARD_DIR.exists():
+        for subdir in DASHBOARD_DIR.iterdir():
+            if not subdir.is_dir():
+                continue
+            manifest_path = subdir / "data_manifest.json"
+            if not manifest_path.exists():
+                continue
+            try:
+                with open(manifest_path, "r", encoding="utf-8") as f:
+                    m = json.load(f)
+                if m.get("status") != "complete":
+                    continue
+                code = str(m.get("country", subdir.name)).lower().strip()
+                if code not in COUNTRY_DISPLAY_NAMES:
+                    continue
+                countries_list.append({
+                    "code": code,
+                    "label": COUNTRY_DISPLAY_NAMES.get(code, code.title()),
+                    "window_days": int(m.get("window_days", 7)),
+                    "generated_at": m.get("generated_at", ""),
+                    "total_size_kb": m.get("total_size_kb", 0.0),
+                    "status": m.get("status", "complete"),
+                })
+            except Exception:
+                continue
+
+    # Ordenar colocando Chile primero por defecto y el resto alfabéticamente por etiqueta
+    countries_list.sort(key=lambda c: (0 if c["code"] == DEFAULT_COUNTRY else 1, c["label"]))
+
+    available_codes = [c["code"] for c in countries_list]
+    default_code = DEFAULT_COUNTRY if DEFAULT_COUNTRY in available_codes else (
+        available_codes[0] if available_codes else DEFAULT_COUNTRY
+    )
+
+    index_payload = {
+        "version": "1.0",
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "default_country": default_code,
+        "total_countries": len(countries_list),
+        "countries": countries_list,
+    }
+
+    index_file = DASHBOARD_DIR / "countries_index.json"
+    with open(index_file, "w", encoding="utf-8") as f:
+        json.dump(index_payload, f, indent=2, ensure_ascii=False)
+
+    return index_payload
+
+
+def print_dashboard_catalog(
+    manifest: dict[str, Any] | None = None,
+    country: str = DEFAULT_COUNTRY,
+) -> None:
     """Imprime en consola un resumen formateado del catálogo de datasets para el dashboard."""
-    data = manifest or generate_manifest()
+    data = manifest or generate_manifest(country=country)
     print("=" * 80)
     print(f"CATÁLOGO DE DATASETS PARA PLOTLY DASH ({data['country'].upper()} - {data['window_days']} DÍAS)")
     print(f"Generado: {data['generated_at']} | Total archivos: {data['total_datasets']} | Tamaño total: {data['total_size_kb']} KB")

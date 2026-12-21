@@ -35,7 +35,7 @@ DASHBOARD_DIR = DATA_DIR / "dashboard"
 for directory in [DATA_DIR, RAW_CACHE_DIR, CACHE_DIR, DASHBOARD_DIR]:
     directory.mkdir(parents=True, exist_ok=True)
 
-# Mapeo de países soportados a sus tablas en PostgreSQL
+# Mapeo de los 15 países activos soportados a sus tablas en PostgreSQL
 AVAILABLE_COUNTRIES: dict[str, str] = {
     "chile": "news_chile",
     "argentina": "news_argentina",
@@ -46,17 +46,30 @@ AVAILABLE_COUNTRIES: dict[str, str] = {
     "espana": "news_espana",
     "estados_unidos": "news_estados_unidos",
     "guatemala": "news_guatemala",
-    "internacional": "news_internacional",
     "mexico": "news_mexico",
     "nicaragua": "news_nicaragua",
     "panama": "news_panama",
     "peru": "news_peru",
-    "religion": "news_religion",
-    "rep_dominicana": "news_rep_dominicana",
-    "tecnologia": "news_tecnologia",
     "uruguay": "news_uruguay",
     "venezuela": "news_venezuela",
-    "video_juegos": "news_video_juegos",
+}
+
+COUNTRY_DISPLAY_NAMES: dict[str, str] = {
+    "chile": "Chile",
+    "argentina": "Argentina",
+    "bolivia": "Bolivia",
+    "colombia": "Colombia",
+    "costa_rica": "Costa Rica",
+    "ecuador": "Ecuador",
+    "espana": "España",
+    "estados_unidos": "Estados Unidos",
+    "guatemala": "Guatemala",
+    "mexico": "México",
+    "nicaragua": "Nicaragua",
+    "panama": "Panamá",
+    "peru": "Perú",
+    "uruguay": "Uruguay",
+    "venezuela": "Venezuela",
 }
 
 # Parámetros por defecto
@@ -64,3 +77,11 @@ DEFAULT_COUNTRY = "chile"
 DEFAULT_WINDOW_DAYS = 7
 MIN_VALID_YEAR = 2020
 DEFAULT_NLP_BATCH_SIZE = 256
+
+
+def get_dashboard_dir(country: str = DEFAULT_COUNTRY) -> Path:
+    """Retorna y crea el subdirectorio de exportación aislado para un país."""
+    country_key = country.lower().strip()
+    target = DASHBOARD_DIR / country_key
+    target.mkdir(parents=True, exist_ok=True)
+    return target

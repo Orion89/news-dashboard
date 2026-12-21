@@ -19,7 +19,7 @@ import pandas as pd
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
 
-from src.pipeline.config import CACHE_DIR, DASHBOARD_DIR
+from src.pipeline.config import CACHE_DIR, get_dashboard_dir
 from src.pipeline.db import extract_news
 from src.pipeline.state import record_module_run
 
@@ -463,10 +463,11 @@ def process_tone(
     # 4. N-gramas Emergentes
     df_emerging_ngrams = calculate_emerging_ngrams(df)
 
-    daily_emotions_tidy.to_parquet(DASHBOARD_DIR / "tone_emotions_timeseries.parquet", index=False)
-    df_pendulum_daily.to_parquet(DASHBOARD_DIR / "tone_pendulum_daily.parquet", index=False)
-    df_sensationalism_ranking.to_parquet(DASHBOARD_DIR / "tone_sensationalism_ranking.parquet", index=False)
-    df_emerging_ngrams.to_parquet(DASHBOARD_DIR / "tone_emerging_ngrams.parquet", index=False)
+    out_dir = get_dashboard_dir(country)
+    daily_emotions_tidy.to_parquet(out_dir / "tone_emotions_timeseries.parquet", index=False)
+    df_pendulum_daily.to_parquet(out_dir / "tone_pendulum_daily.parquet", index=False)
+    df_sensationalism_ranking.to_parquet(out_dir / "tone_sensationalism_ranking.parquet", index=False)
+    df_emerging_ngrams.to_parquet(out_dir / "tone_emerging_ngrams.parquet", index=False)
 
     record_module_run(
         country=country,

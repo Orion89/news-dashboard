@@ -12,6 +12,7 @@ from src.dashboard.config import (
     apply_theme_to_figure,
 )
 from src.dashboard.data_loader import (
+    get_available_countries,
     load_manifest,
     load_pulse_kpis,
     load_hourly_velocity,
@@ -74,34 +75,39 @@ class TestDashboardBase(unittest.TestCase):
         self.assertEqual(fig.layout.title.text, "Test Plot")
 
     def test_data_loader(self):
-        """Valida la carga en memoria de datasets y extracción de medios disponibles."""
-        manifest = load_manifest()
+        """Valida la carga en memoria multi-país y extracción de medios disponibles."""
+        countries = get_available_countries()
+        self.assertGreater(len(countries), 0)
+        codes = [c["code"] for c in countries]
+        self.assertIn("chile", codes)
+
+        manifest = load_manifest(country="chile")
         self.assertIn("datasets", manifest)
         self.assertEqual(manifest["total_datasets"], 19)
 
         # Carga de KPIs y dataframes
-        kpis = load_pulse_kpis()
+        kpis = load_pulse_kpis(country="chile")
         self.assertIn("recent_24h_volume", kpis)
 
-        df_hourly = load_hourly_velocity()
+        df_hourly = load_hourly_velocity(country="chile")
         self.assertFalse(df_hourly.empty)
         self.assertIn("news_count", df_hourly.columns)
 
-        sankey = load_authorship_sankey()
+        sankey = load_authorship_sankey(country="chile")
         self.assertIn("nodes", sankey)
         self.assertIn("links", sankey)
 
-        df_emotions = load_tone_emotions_timeseries()
+        df_emotions = load_tone_emotions_timeseries(country="chile")
         self.assertFalse(df_emotions.empty)
 
-        df_prot = load_geopolitics_protagonists()
+        df_prot = load_geopolitics_protagonists(country="chile")
         self.assertFalse(df_prot.empty)
 
-        qual_sum = load_quality_summary()
+        qual_sum = load_quality_summary(country="chile")
         self.assertIn("total_sources_evaluated", qual_sum)
 
         # Lista de medios
-        media_list = get_available_media_list()
+        media_list = get_available_media_list(country="chile")
         self.assertGreater(len(media_list), 0)
 
         # Filtrado por medio
@@ -289,22 +295,41 @@ class TestDashboardBase(unittest.TestCase):
         view_str = json.dumps(view, cls=PlotlyJSONEncoder)
         self.assertNotIn('"N/A"', view_str)
 
-        view_filtered = create_geopolitics_view(selected_media="emol.com")
+        # Encuadre dinámico de mapa por país
+        fig_map_arg = build_locations_map_figure(df_loc, country="argentina")
+        self.assertIn("Argentina", fig_map_arg.layout.title.text)
+
+        view_filtered = create_geopolitics_view(selected_media="emol.com", country="chile")
         self.assertIn("consolidado nacional", json.dumps(view_filtered, cls=PlotlyJSONEncoder))
 
     def test_app_and_callbacks(self):
-        """Valida que app.py instancie el layout, exporte server y que los callbacks respondan."""
+        """Valida que app.py instancie el layout, exporte server y los callbacks multi-país respondan."""
         from app import app, server
         self.assertIsNotNone(server)
         self.assertIsNotNone(app.layout)
 
         # Validar llamada a los callbacks registrados
-        from src.dashboard.callbacks import render_tab_content, reset_media_filter
-        
-        # Test cambio de cada tab
-        for tab_id in ["tab-pulse", "tab-quality", "tab-tone", "tab-authorship", "tab-geopolitics"]:
-            content = render_tab_content(tab_id, "ALL")
-            self.assertIsInstance(content, html.Div)
+        from src.dashboard.callbacks import (
+            render_tab_content,
+            reset_media_filter,
+            update_country_context,
+        )
+
+        countries = get_available_countries()
+        for c_info in countries:
+            c_code = c_info["code"]
+            opts, reset_val, badge_children = update_country_context(c_code)
+            self.assertGreater(len(opts), 1)
+            self.assertEqual(reset_val, "ALL")
+            self.assertGreater(len(badge_children), 0)
+
+            for tab_id in ["tab-pulse", "tab-quality", "tab-tone", "tab-authorship", "tab-geopolitics"]:
+                content = render_tab_content(tab_id, c_code, "ALL")
+                self.assertIsInstance(content, html.Div)
+
+        # Protección anti-race condition: medio de otro país debe caer a ALL sin error
+        safe_content = render_tab_content("tab-pulse", countries[0]["code"], "medio-inexistente-otro-pais.xyz")
+        self.assertIsInstance(safe_content, html.Div)
 
         # Test restablecimiento de filtro
         res = reset_media_filter(1)

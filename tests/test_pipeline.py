@@ -11,6 +11,7 @@ from src.pipeline.config import (
     CACHE_DIR,
     DASHBOARD_DIR,
     RAW_CACHE_DIR,
+    get_dashboard_dir,
 )
 from src.pipeline.state import (
     load_state,
@@ -54,6 +55,7 @@ from src.pipeline.modules.geopolitics import (
     calculate_protagonists_and_locations,
 )
 from src.pipeline.export import (
+    generate_countries_index,
     generate_manifest,
     verify_dashboard_integrity,
     REQUIRED_DATASETS,
@@ -132,12 +134,13 @@ class TestPipeline(unittest.TestCase):
         self.assertIn("is_peak", df_hourly.columns)
         self.assertIn("news_count", df_hourly.columns)
 
-        # 3. Validar archivos en data/dashboard/
-        self.assertTrue((DASHBOARD_DIR / "pulse_kpis.parquet").exists())
-        self.assertTrue((DASHBOARD_DIR / "pulse_hourly_velocity.parquet").exists())
-        self.assertTrue((DASHBOARD_DIR / "pulse_hourly_top_media.parquet").exists())
-        self.assertTrue((DASHBOARD_DIR / "pulse_syndication_by_media.parquet").exists())
-        self.assertTrue((DASHBOARD_DIR / "pulse_length_anomalies.parquet").exists())
+        # 3. Validar archivos en data/dashboard/chile/
+        chile_dir = get_dashboard_dir("chile")
+        self.assertTrue((chile_dir / "pulse_kpis.parquet").exists())
+        self.assertTrue((chile_dir / "pulse_hourly_velocity.parquet").exists())
+        self.assertTrue((chile_dir / "pulse_hourly_top_media.parquet").exists())
+        self.assertTrue((chile_dir / "pulse_syndication_by_media.parquet").exists())
+        self.assertTrue((chile_dir / "pulse_length_anomalies.parquet").exists())
 
     def test_quality_module(self):
         """Valida la ejecución y consistencia del Módulo 5 (Calidad de Datos)."""
@@ -154,10 +157,11 @@ class TestPipeline(unittest.TestCase):
         self.assertFalse(df_sources.empty)
         self.assertIn("status", df_sources.columns)
 
-        # 3. Validar archivos en data/dashboard/
-        self.assertTrue((DASHBOARD_DIR / "quality_corpus_integrity.parquet").exists())
-        self.assertTrue((DASHBOARD_DIR / "quality_sources_health.parquet").exists())
-        self.assertTrue((DASHBOARD_DIR / "quality_summary.parquet").exists())
+        # 3. Validar archivos en data/dashboard/chile/
+        chile_dir = get_dashboard_dir("chile")
+        self.assertTrue((chile_dir / "quality_corpus_integrity.parquet").exists())
+        self.assertTrue((chile_dir / "quality_sources_health.parquet").exists())
+        self.assertTrue((chile_dir / "quality_summary.parquet").exists())
 
     def test_authorship_module(self):
         """Valida la ejecución y consistencia del Módulo 3 (Autoría y Complejidad)."""
@@ -169,12 +173,13 @@ class TestPipeline(unittest.TestCase):
         self.assertEqual(len(sankey["nodes"]), 7)
         self.assertEqual(len(sankey["links"]), 6)
 
-        # 2. Validar archivos en data/dashboard/
-        self.assertTrue((DASHBOARD_DIR / "authorship_sankey.json").exists())
-        self.assertTrue((DASHBOARD_DIR / "authorship_gender_kpis.parquet").exists())
-        self.assertTrue((DASHBOARD_DIR / "authorship_media_stats.parquet").exists())
-        self.assertTrue((DASHBOARD_DIR / "authorship_readability.parquet").exists())
-        self.assertTrue((DASHBOARD_DIR / "authorship_pos_distribution.parquet").exists())
+        # 2. Validar archivos en data/dashboard/chile/
+        chile_dir = get_dashboard_dir("chile")
+        self.assertTrue((chile_dir / "authorship_sankey.json").exists())
+        self.assertTrue((chile_dir / "authorship_gender_kpis.parquet").exists())
+        self.assertTrue((chile_dir / "authorship_media_stats.parquet").exists())
+        self.assertTrue((chile_dir / "authorship_readability.parquet").exists())
+        self.assertTrue((chile_dir / "authorship_pos_distribution.parquet").exists())
 
     def test_tone_module(self):
         """Valida la ejecución y consistencia del Módulo 2 (El Tono)."""
@@ -241,11 +246,12 @@ class TestPipeline(unittest.TestCase):
         self.assertIn("intensity", df_emo.columns)
         self.assertIn("articles_count", df_emo.columns)
 
-        # Validar archivos en data/dashboard/
-        self.assertTrue((DASHBOARD_DIR / "tone_emotions_timeseries.parquet").exists())
-        self.assertTrue((DASHBOARD_DIR / "tone_pendulum_daily.parquet").exists())
-        self.assertTrue((DASHBOARD_DIR / "tone_sensationalism_ranking.parquet").exists())
-        self.assertTrue((DASHBOARD_DIR / "tone_emerging_ngrams.parquet").exists())
+        # Validar archivos en data/dashboard/chile/
+        chile_dir = get_dashboard_dir("chile")
+        self.assertTrue((chile_dir / "tone_emotions_timeseries.parquet").exists())
+        self.assertTrue((chile_dir / "tone_pendulum_daily.parquet").exists())
+        self.assertTrue((chile_dir / "tone_sensationalism_ranking.parquet").exists())
+        self.assertTrue((chile_dir / "tone_emerging_ngrams.parquet").exists())
 
     def test_geopolitics_module(self):
         """Valida la ejecución y consistencia del Módulo 4 (Geopolítico)."""
@@ -328,22 +334,47 @@ class TestPipeline(unittest.TestCase):
         df_loc = results["locations"]
         self.assertGreater(len(df_loc), 14)
 
-        # 3. Validar archivos en data/dashboard/
-        self.assertTrue((DASHBOARD_DIR / "geopolitics_protagonists.parquet").exists())
-        self.assertTrue((DASHBOARD_DIR / "geopolitics_locations.parquet").exists())
+        # Validación de aislamiento de homónimos geográficos por país ('Córdoba' en Argentina vs España)
+        homonym_df = pd.DataFrame([
+            {
+                "id": 10,
+                "body_hash": "hom1",
+                "media_name": "m_arg",
+                "entities_json": json.dumps([["Córdoba", "LOC"], ["Buenos Aires", "LOC"]]),
+            }
+        ])
+        _, loc_arg = calculate_protagonists_and_locations(homonym_df, country="argentina")
+        _, loc_esp = calculate_protagonists_and_locations(homonym_df, country="espana")
+        self.assertEqual(loc_arg[loc_arg["city"] == "Córdoba"].iloc[0]["region"], "Provincia de Córdoba")
+        self.assertEqual(loc_esp[loc_esp["city"] == "Córdoba"].iloc[0]["region"], "Andalucía")
+        self.assertNotIn("Buenos Aires", loc_esp["city"].values)
+
+        # 3. Validar archivos en data/dashboard/chile/
+        chile_dir = get_dashboard_dir("chile")
+        self.assertTrue((chile_dir / "geopolitics_protagonists.parquet").exists())
+        self.assertTrue((chile_dir / "geopolitics_locations.parquet").exists())
 
     def test_export_manifest(self):
-        """Valida la generación del manifiesto y la verificación de integridad de datasets."""
+        """Valida la generación del manifiesto por país, índice maestro y verificación de integridad."""
+        self.assertEqual(len(AVAILABLE_COUNTRIES), 15)
+        self.assertNotIn("rep_dominicana", AVAILABLE_COUNTRIES)
+        self.assertNotIn("tecnologia", AVAILABLE_COUNTRIES)
+
         manifest = generate_manifest(country="chile", days=7)
         self.assertIn("datasets", manifest)
         self.assertEqual(manifest["total_datasets"], len(REQUIRED_DATASETS))
         self.assertGreater(manifest["total_size_kb"], 0)
 
-        manifest_file = DASHBOARD_DIR / "data_manifest.json"
+        manifest_file = get_dashboard_dir("chile") / "data_manifest.json"
         self.assertTrue(manifest_file.exists())
 
-        is_valid, errors = verify_dashboard_integrity()
+        is_valid, errors = verify_dashboard_integrity(country="chile")
         self.assertTrue(is_valid, f"Errores de integridad detectados: {errors}")
+
+        index_data = generate_countries_index()
+        self.assertEqual(index_data["default_country"], "chile")
+        self.assertGreaterEqual(index_data["total_countries"], 1)
+        self.assertTrue((DASHBOARD_DIR / "countries_index.json").exists())
 
     def test_cli_runner(self):
         """Valida la invocación programática del orquestador CLI."""

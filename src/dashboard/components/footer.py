@@ -94,7 +94,7 @@ def create_footer() -> html.Footer:
                                 style={"fontStyle": "italic"},
                             ),
                             html.Span(
-                                "Monitoreo de prensa chilena • Datos procesados y agregados para visualización",
+                                "Monitoreo de prensa iberoamericana • Datos procesados y agregados para visualización",
                                 style={"opacity": "0.75"},
                             ),
                         ],

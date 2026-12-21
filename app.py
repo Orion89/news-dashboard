@@ -7,8 +7,12 @@ from __future__ import annotations
 import os
 from dash import Dash, html, dcc
 
-from src.dashboard.config import ASSETS_DIR
-from src.dashboard.data_loader import load_manifest, get_available_media_list
+from src.dashboard.config import ASSETS_DIR, DEFAULT_COUNTRY
+from src.dashboard.data_loader import (
+    get_available_countries,
+    get_available_media_list,
+    load_manifest,
+)
 from src.dashboard.components.header import create_header
 from src.dashboard.components.footer import create_footer
 from src.dashboard.views.pulse_view import create_pulse_view
@@ -27,23 +31,36 @@ app = Dash(
     suppress_callback_exceptions=True,
     meta_tags=[
         {"name": "viewport", "content": "width=device-width, initial-scale=1.0, maximum-scale=1.0"},
-        {"name": "description", "content": "Dashboard analítico y semántico de monitoreo de prensa chilena."},
+        {"name": "description", "content": "Dashboard analítico y semántico de monitoreo de prensa iberoamericana."},
     ],
 )
 
 # Servidor WSGI exportado para Gunicorn (imprescindible en Railway / Render / AWS)
 server = app.server
 
-# 2. Carga de metadatos iniciales
-manifest = load_manifest()
-media_list = get_available_media_list()
+# 2. Carga de países y metadatos iniciales (Chile por defecto)
+available_countries = get_available_countries()
+available_codes = [c["code"] for c in available_countries]
+initial_country = (
+    DEFAULT_COUNTRY
+    if DEFAULT_COUNTRY in available_codes
+    else (available_codes[0] if available_codes else DEFAULT_COUNTRY)
+)
+manifest = load_manifest(country=initial_country)
+media_list = get_available_media_list(country=initial_country)
 
 # 3. Ensamblado del Layout Principal
 app.layout = html.Div(
     className="dashboard-wrapper",
     children=[
-        # Cabecera fija con branding, selector de medio y metadatos
-        create_header(manifest, media_list, current_media="ALL"),
+        # Cabecera fija con branding, selector de país, selector de medio y metadatos
+        create_header(
+            manifest=manifest,
+            media_options=media_list,
+            current_media="ALL",
+            country_options=available_countries,
+            current_country=initial_country,
+        ),
         # Barra fija de navegación por pestañas (evita scroll infinito)
         html.Nav(
             className="custom-tabs-container",
@@ -93,7 +110,7 @@ app.layout = html.Div(
             id="tab-content-container",
             className="dashboard-content",
             style={"maxWidth": "1440px", "margin": "0 auto", "padding": "0 24px 40px"},
-            children=create_pulse_view("ALL"),
+            children=create_pulse_view("ALL", country=initial_country),
         ),
         # Pie de página institucional, autoría y metadatos
         create_footer(),

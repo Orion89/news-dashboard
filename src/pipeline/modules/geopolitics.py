@@ -17,7 +17,7 @@ from typing import Any
 import pandas as pd
 import spacy
 
-from src.pipeline.config import CACHE_DIR, DASHBOARD_DIR
+from src.pipeline.config import CACHE_DIR, get_dashboard_dir
 from src.pipeline.db import extract_news
 from src.pipeline.state import record_module_run
 
@@ -47,48 +47,264 @@ NON_PERSON_PER_LOWER = {
     "cadem", "criteria", "anfp", "pdg", "apec", "fifa", "uci", "faa",
 }
 
-# Coordenadas de referencia de las principales ciudades y regiones de Chile
-CHILE_LOC_COORDINATES: dict[str, tuple[float, float, str]] = {
-    "Santiago": (-33.4489, -70.6693, "Región Metropolitana"),
-    "Valparaíso": (-33.0472, -71.6127, "Región de Valparaíso"),
-    "Viña del Mar": (-33.0245, -71.5518, "Región de Valparaíso"),
-    "Concepción": (-36.8270, -73.0503, "Región del Biobío"),
-    "Antofagasta": (-23.6509, -70.3975, "Región de Antofagasta"),
-    "Temuco": (-38.7359, -72.5904, "Región de La Araucanía"),
-    "La Serena": (-29.9027, -71.2519, "Región de Coquimbo"),
-    "Coquimbo": (-29.9533, -71.3436, "Región de Coquimbo"),
-    "Iquique": (-20.2307, -70.1357, "Región de Tarapacá"),
-    "Arica": (-18.4783, -70.3126, "Región de Arica y Parinacota"),
-    "Rancagua": (-34.1708, -70.7444, "Región de O'Higgins"),
-    "Talca": (-35.4264, -71.6554, "Región del Maule"),
-    "Chillán": (-36.6066, -72.1034, "Región de Ñuble"),
-    "Puerto Montt": (-41.4693, -72.9424, "Región de Los Lagos"),
-    "Valdivia": (-39.8142, -73.2459, "Región de Los Ríos"),
-    "Osorno": (-40.5739, -73.1335, "Región de Los Lagos"),
-    "Coyhaique": (-45.5752, -72.0662, "Región de Aysén"),
-    "Punta Arenas": (-53.1638, -70.9171, "Región de Magallanes"),
-    "Calama": (-22.4544, -68.9294, "Región de Antofagasta"),
-    "Copiapó": (-27.3668, -70.3323, "Región de Atacama"),
-    "Quilpué": (-33.0489, -71.4428, "Región de Valparaíso"),
-    "Curicó": (-34.9828, -71.2394, "Región del Maule"),
-    "Los Ángeles": (-37.4697, -72.3537, "Región del Biobío"),
+# Nombres de países a excluir de PER/ORG para evitar ruido sin bloquear LOC
+_COUNTRY_NAMES_LOWER = {
+    "chile", "argentina", "bolivia", "colombia", "costa rica", "ecuador",
+    "españa", "espana", "estados unidos", "eeuu", "ee.uu.", "guatemala",
+    "méxico", "mexico", "nicaragua", "panamá", "panama", "perú", "peru",
+    "uruguay", "venezuela", "santiago de chile",
 }
 
-# Mapa canónico de coincidencia exacta para ciudades y patrones regionales explícitos
-_CHILE_LOC_LOOKUP: dict[str, tuple[float, float, str, str]] = {}
-for _city, _coords in CHILE_LOC_COORDINATES.items():
-    _city_norm = _city.casefold()
-    _info = (_coords[0], _coords[1], _coords[2], _city)
-    for _pattern in (
-        _city_norm,
-        f"región de {_city_norm}",
-        f"región del {_city_norm}",
-        f"ciudad de {_city_norm}",
-        f"comuna de {_city_norm}",
-        f"provincia de {_city_norm}",
-    ):
-        _CHILE_LOC_LOOKUP[_pattern] = _info
-_CHILE_LOC_LOOKUP["región metropolitana"] = (-33.4489, -70.6693, "Región Metropolitana", "Santiago")
+# Coordenadas de referencia de las principales ciudades y regiones por país
+COUNTRY_LOC_COORDINATES: dict[str, dict[str, tuple[float, float, str]]] = {
+    "chile": {
+        "Santiago": (-33.4489, -70.6693, "Región Metropolitana"),
+        "Valparaíso": (-33.0472, -71.6127, "Región de Valparaíso"),
+        "Viña del Mar": (-33.0245, -71.5518, "Región de Valparaíso"),
+        "Concepción": (-36.8270, -73.0503, "Región del Biobío"),
+        "Antofagasta": (-23.6509, -70.3975, "Región de Antofagasta"),
+        "Temuco": (-38.7359, -72.5904, "Región de La Araucanía"),
+        "La Serena": (-29.9027, -71.2519, "Región de Coquimbo"),
+        "Coquimbo": (-29.9533, -71.3436, "Región de Coquimbo"),
+        "Iquique": (-20.2307, -70.1357, "Región de Tarapacá"),
+        "Arica": (-18.4783, -70.3126, "Región de Arica y Parinacota"),
+        "Rancagua": (-34.1708, -70.7444, "Región de O'Higgins"),
+        "Talca": (-35.4264, -71.6554, "Región del Maule"),
+        "Chillán": (-36.6066, -72.1034, "Región de Ñuble"),
+        "Puerto Montt": (-41.4693, -72.9424, "Región de Los Lagos"),
+        "Valdivia": (-39.8142, -73.2459, "Región de Los Ríos"),
+        "Osorno": (-40.5739, -73.1335, "Región de Los Lagos"),
+        "Coyhaique": (-45.5752, -72.0662, "Región de Aysén"),
+        "Punta Arenas": (-53.1638, -70.9171, "Región de Magallanes"),
+        "Calama": (-22.4544, -68.9294, "Región de Antofagasta"),
+        "Copiapó": (-27.3668, -70.3323, "Región de Atacama"),
+        "Quilpué": (-33.0489, -71.4428, "Región de Valparaíso"),
+        "Curicó": (-34.9828, -71.2394, "Región del Maule"),
+        "Los Ángeles": (-37.4697, -72.3537, "Región del Biobío"),
+    },
+    "argentina": {
+        "Buenos Aires": (-34.6037, -58.3816, "CABA / Buenos Aires"),
+        "Córdoba": (-31.4201, -64.1888, "Provincia de Córdoba"),
+        "Rosario": (-32.9442, -60.6505, "Provincia de Santa Fe"),
+        "Mendoza": (-32.8895, -68.8458, "Provincia de Mendoza"),
+        "La Plata": (-34.9205, -57.9536, "Provincia de Buenos Aires"),
+        "Tucumán": (-26.8083, -65.2176, "Provincia de Tucumán"),
+        "Mar del Plata": (-38.0055, -57.5426, "Provincia de Buenos Aires"),
+        "Salta": (-24.7821, -65.4232, "Provincia de Salta"),
+        "Santa Fe": (-31.6107, -60.6973, "Provincia de Santa Fe"),
+        "San Juan": (-31.5375, -68.5364, "Provincia de San Juan"),
+        "Neuquén": (-38.9516, -68.0591, "Provincia de Neuquén"),
+        "Corrientes": (-27.4692, -58.8306, "Provincia de Corrientes"),
+        "Bahía Blanca": (-38.7183, -62.2663, "Provincia de Buenos Aires"),
+        "Posadas": (-27.3621, -55.9009, "Provincia de Misiones"),
+        "Bariloche": (-41.1335, -71.3103, "Provincia de Río Negro"),
+        "Ushuaia": (-54.8019, -68.3030, "Tierra del Fuego"),
+    },
+    "bolivia": {
+        "La Paz": (-16.4897, -68.1193, "Departamento de La Paz"),
+        "Santa Cruz": (-17.7833, -63.1821, "Departamento de Santa Cruz"),
+        "Cochabamba": (-17.3895, -66.1568, "Departamento de Cochabamba"),
+        "Sucre": (-19.0196, -65.2619, "Departamento de Chuquisaca"),
+        "Oruro": (-17.9833, -67.1500, "Departamento de Oruro"),
+        "Tarija": (-21.5355, -64.7296, "Departamento de Tarija"),
+        "Potosí": (-19.5836, -65.7531, "Departamento de Potosí"),
+        "El Alto": (-16.5049, -68.1633, "Departamento de La Paz"),
+    },
+    "colombia": {
+        "Bogotá": (4.7110, -74.0721, "Cundinamarca / Distrito Capital"),
+        "Medellín": (6.2442, -75.5812, "Antioquia"),
+        "Cali": (3.4516, -76.5320, "Valle del Cauca"),
+        "Barranquilla": (10.9685, -74.7813, "Atlántico"),
+        "Cartagena": (10.3910, -75.4794, "Bolívar"),
+        "Bucaramanga": (7.1193, -73.1227, "Santander"),
+        "Pereira": (4.8133, -75.6961, "Risaralda"),
+        "Santa Marta": (11.2408, -74.1990, "Magdalena"),
+        "Cúcuta": (7.8939, -72.5078, "Norte de Santander"),
+        "Manizales": (5.0703, -75.5138, "Caldas"),
+    },
+    "costa_rica": {
+        "San José": (9.9281, -84.0907, "Provincia de San José"),
+        "Alajuela": (10.0162, -84.2116, "Provincia de Alajuela"),
+        "Cartago": (9.8644, -83.9194, "Provincia de Cartago"),
+        "Heredia": (10.0024, -84.1165, "Provincia de Heredia"),
+        "Liberia": (10.6350, -85.4377, "Provincia de Guanacaste"),
+        "Puntarenas": (9.9762, -84.8384, "Provincia de Puntarenas"),
+        "Limón": (9.9907, -83.0360, "Provincia de Limón"),
+    },
+    "ecuador": {
+        "Quito": (-0.1807, -78.4678, "Pichincha"),
+        "Guayaquil": (-2.1894, -79.8891, "Guayas"),
+        "Cuenca": (-2.9001, -79.0059, "Azuay"),
+        "Manta": (-0.9677, -80.7089, "Manabí"),
+        "Ambato": (-1.2543, -78.6229, "Tungurahua"),
+        "Machala": (-3.2581, -79.9554, "El Oro"),
+        "Loja": (-3.9931, -79.2042, "Loja"),
+        "Portoviejo": (-1.0546, -80.4544, "Manabí"),
+    },
+    "espana": {
+        "Madrid": (40.4168, -3.7038, "Comunidad de Madrid"),
+        "Barcelona": (41.3851, 2.1734, "Cataluña"),
+        "Valencia": (39.4699, -0.3763, "Comunidad Valenciana"),
+        "Sevilla": (37.3891, -5.9845, "Andalucía"),
+        "Zaragoza": (41.6488, -0.8891, "Aragón"),
+        "Málaga": (36.7213, -4.4214, "Andalucía"),
+        "Bilbao": (43.2630, -2.9350, "País Vasco"),
+        "Murcia": (37.9922, -1.1307, "Región de Murcia"),
+        "Palma": (39.5696, 2.6502, "Islas Baleares"),
+        "Alicante": (38.3452, -0.4810, "Comunidad Valenciana"),
+        "Córdoba": (37.8882, -4.7794, "Andalucía"),
+        "Valladolid": (41.6523, -4.7245, "Castilla y León"),
+        "Vigo": (42.2406, -8.7207, "Galicia"),
+        "Granada": (37.1773, -3.5986, "Andalucía"),
+    },
+    "estados_unidos": {
+        "Nueva York": (40.7128, -74.0060, "Estado de Nueva York"),
+        "Los Ángeles": (34.0522, -118.2437, "California"),
+        "Miami": (25.7617, -80.1918, "Florida"),
+        "Washington": (38.9072, -77.0369, "Distrito de Columbia"),
+        "Chicago": (41.8781, -87.6298, "Illinois"),
+        "Houston": (29.7604, -95.3698, "Texas"),
+        "Dallas": (32.7767, -96.7970, "Texas"),
+        "San Francisco": (37.7749, -122.4194, "California"),
+        "Boston": (42.3601, -71.0589, "Massachusetts"),
+        "Atlanta": (33.7490, -84.3880, "Georgia"),
+        "Phoenix": (33.4484, -112.0740, "Arizona"),
+        "California": (36.7783, -119.4179, "California"),
+        "Texas": (31.9686, -99.9018, "Texas"),
+        "Florida": (27.6648, -81.5158, "Florida"),
+    },
+    "guatemala": {
+        "Ciudad de Guatemala": (14.6349, -90.5069, "Departamento de Guatemala"),
+        "Quetzaltenango": (14.8333, -91.5167, "Departamento de Quetzaltenango"),
+        "Antigua Guatemala": (14.5586, -90.7295, "Sacatepéquez"),
+        "Escuintla": (14.3050, -90.7850, "Departamento de Escuintla"),
+        "Huehuetenango": (15.3197, -91.4708, "Departamento de Huehuetenango"),
+        "Cobán": (15.4722, -90.3708, "Alta Verapaz"),
+    },
+    "mexico": {
+        "Ciudad de México": (19.4326, -99.1332, "Ciudad de México"),
+        "Guadalajara": (20.6597, -103.3496, "Jalisco"),
+        "Monterrey": (25.6866, -100.3161, "Nuevo León"),
+        "Puebla": (19.0414, -98.2063, "Puebla"),
+        "Tijuana": (32.5149, -117.0382, "Baja California"),
+        "León": (21.1221, -101.6820, "Guanajuato"),
+        "Cancún": (21.1619, -86.8515, "Quintana Roo"),
+        "Mérida": (20.9674, -89.5926, "Yucatán"),
+        "Querétaro": (20.5888, -100.3899, "Querétaro"),
+        "Toluca": (19.2826, -99.6557, "Estado de México"),
+        "Chihuahua": (28.6330, -106.0691, "Chihuahua"),
+        "Veracruz": (19.1738, -96.1342, "Veracruz"),
+        "Oaxaca": (17.0732, -96.7266, "Oaxaca"),
+        "Sinaloa": (24.8091, -107.3940, "Sinaloa"),
+    },
+    "nicaragua": {
+        "Managua": (12.1150, -86.2362, "Departamento de Managua"),
+        "León": (12.4379, -86.8780, "Departamento de León"),
+        "Granada": (11.9344, -85.9560, "Departamento de Granada"),
+        "Masaya": (11.9744, -86.0942, "Departamento de Masaya"),
+        "Estelí": (13.0918, -86.3538, "Departamento de Estelí"),
+        "Matagalpa": (12.9256, -85.9175, "Departamento de Matagalpa"),
+    },
+    "panama": {
+        "Ciudad de Panamá": (8.9824, -79.5199, "Provincia de Panamá"),
+        "Colón": (9.3545, -79.9001, "Provincia de Colón"),
+        "David": (8.4273, -82.4309, "Chiriquí"),
+        "Santiago": (8.1000, -80.9833, "Veraguas"),
+        "Chitré": (7.9614, -80.4294, "Herrera"),
+    },
+    "peru": {
+        "Lima": (-12.0464, -77.0428, "Lima Metropolitana"),
+        "Arequipa": (-16.4090, -71.5375, "Departamento de Arequipa"),
+        "Trujillo": (-8.1116, -79.0288, "La Libertad"),
+        "Cusco": (-13.5319, -71.9675, "Departamento del Cusco"),
+        "Chiclayo": (-6.7714, -79.8409, "Lambayeque"),
+        "Piura": (-5.1945, -80.6328, "Departamento de Piura"),
+        "Iquitos": (-3.7437, -73.2516, "Loreto"),
+        "Huancayo": (-12.0651, -75.2049, "Junín"),
+        "Tacna": (-18.0146, -70.2536, "Departamento de Tacna"),
+        "Callao": (-12.0566, -77.1181, "Provincia Constitucional del Callao"),
+    },
+    "uruguay": {
+        "Montevideo": (-34.9011, -56.1645, "Departamento de Montevideo"),
+        "Punta del Este": (-34.9632, -54.9439, "Maldonado"),
+        "Salto": (-31.3833, -57.9667, "Departamento de Salto"),
+        "Paysandú": (-32.3214, -58.0756, "Departamento de Paysandú"),
+        "Maldonado": (-34.9089, -54.9583, "Departamento de Maldonado"),
+        "Colonia": (-34.4626, -57.8397, "Departamento de Colonia"),
+        "Canelones": (-34.5228, -56.2778, "Departamento de Canelones"),
+    },
+    "venezuela": {
+        "Caracas": (10.4806, -66.9036, "Distrito Capital"),
+        "Maracaibo": (10.6666, -71.6125, "Zulia"),
+        "Valencia": (10.1620, -68.0077, "Carabobo"),
+        "Barquisimeto": (10.0678, -69.3474, "Lara"),
+        "Maracay": (10.2353, -67.5911, "Aragua"),
+        "Puerto La Cruz": (10.2140, -64.6328, "Anzoátegui"),
+        "Mérida": (8.5897, -71.1561, "Mérida"),
+        "San Cristóbal": (7.7669, -72.2250, "Táchira"),
+    },
+}
+
+# Alias retrospectivo y catálogo explícito de sinónimos regionales por país
+CHILE_LOC_COORDINATES = COUNTRY_LOC_COORDINATES["chile"]
+
+_COUNTRY_CITY_ALIASES: dict[str, dict[str, str]] = {
+    "chile": {"región metropolitana": "Santiago"},
+    "argentina": {
+        "caba": "Buenos Aires",
+        "capital federal": "Buenos Aires",
+        "ciudad autónoma de buenos aires": "Buenos Aires",
+        "amba": "Buenos Aires",
+        "san miguel de tucumán": "Tucumán",
+        "san carlos de bariloche": "Bariloche",
+    },
+    "mexico": {
+        "cdmx": "Ciudad de México",
+        "df": "Ciudad de México",
+        "distrito federal": "Ciudad de México",
+    },
+    "estados_unidos": {
+        "new york": "Nueva York",
+        "nyc": "Nueva York",
+        "washington d.c": "Washington",
+        "washington dc": "Washington",
+    },
+    "guatemala": {"guatemala": "Ciudad de Guatemala"},
+    "panama": {"panamá": "Ciudad de Panamá", "panama": "Ciudad de Panamá"},
+    "peru": {"cuzco": "Cusco"},
+    "colombia": {"bogota": "Bogotá", "medellin": "Medellín"},
+}
+
+
+def _build_loc_lookup(country: str) -> dict[str, tuple[float, float, str, str]]:
+    """Construye el mapa canónico de localidades aislado para el país solicitado."""
+    country_key = country.lower().strip()
+    city_map = COUNTRY_LOC_COORDINATES.get(country_key, {})
+    lookup: dict[str, tuple[float, float, str, str]] = {}
+
+    for city, coords in city_map.items():
+        city_norm = city.casefold()
+        info = (coords[0], coords[1], coords[2], city)
+        for pattern in (
+            city_norm,
+            f"región de {city_norm}",
+            f"región del {city_norm}",
+            f"provincia de {city_norm}",
+            f"estado de {city_norm}",
+            f"departamento de {city_norm}",
+            f"departamento del {city_norm}",
+            f"ciudad de {city_norm}",
+            f"comuna de {city_norm}",
+            f"municipio de {city_norm}",
+        ):
+            lookup[pattern] = info
+
+    for alias_key, canonical_city in _COUNTRY_CITY_ALIASES.get(country_key, {}).items():
+        if canonical_city in city_map:
+            coords = city_map[canonical_city]
+            lookup[alias_key.casefold()] = (coords[0], coords[1], coords[2], canonical_city)
+
+    return lookup
 
 
 def _clean_entity_name(raw_text: str) -> str:
@@ -125,6 +341,8 @@ def _is_valid_entity(ent_clean: str, label: str) -> bool:
         return False
     lowered = ent_clean.casefold()
     if lowered in STOP_ENTITIES_LOWER:
+        return False
+    if label in ("PER", "ORG") and lowered in _COUNTRY_NAMES_LOWER:
         return False
     if label == "PER" and lowered in NON_PERSON_PER_LOWER:
         return False
@@ -228,12 +446,15 @@ def _consolidate_per_surnames(article_per_sets: list[set[str]]) -> list[set[str]
     return final_articles
 
 
-def _match_chilean_city(loc_name: str) -> tuple[float, float, str, str] | None:
-    """Resuelve una entidad LOC a su ciudad canónica chilena sin falsos positivos por subcadena."""
+def _match_country_city(
+    loc_name: str,
+    loc_lookup: dict[str, tuple[float, float, str, str]],
+) -> tuple[float, float, str, str] | None:
+    """Resuelve una entidad LOC a su ciudad canónica del país activo sin falsos positivos por subcadena."""
     cleaned = _clean_entity_name(loc_name)
     if not cleaned:
         return None
-    return _CHILE_LOC_LOOKUP.get(cleaned.casefold())
+    return loc_lookup.get(cleaned.casefold())
 
 
 def extract_ner_with_cache(
@@ -340,6 +561,7 @@ def calculate_protagonists_and_locations(
     article_per_sets: list[set[str]] = []
     org_counter: Counter[str] = Counter()
     loc_city_counter: Counter[tuple[float, float, str, str]] = Counter()
+    country_loc_lookup = _build_loc_lookup(country)
 
     for _, row in df_with_ner.iterrows():
         raw_json = row.get("entities_json")
@@ -363,7 +585,7 @@ def calculate_protagonists_and_locations(
             elif label == "ORG":
                 doc_org.add(cleaned)
             elif label == "LOC":
-                matched = _match_chilean_city(cleaned)
+                matched = _match_country_city(cleaned, country_loc_lookup)
                 if matched:
                     doc_cities.add(matched)
 
@@ -449,8 +671,9 @@ def process_geopolitics(
 
     df_protagonists, df_locations = calculate_protagonists_and_locations(df_with_ner, country=country)
 
-    df_protagonists.to_parquet(DASHBOARD_DIR / "geopolitics_protagonists.parquet", index=False)
-    df_locations.to_parquet(DASHBOARD_DIR / "geopolitics_locations.parquet", index=False)
+    out_dir = get_dashboard_dir(country)
+    df_protagonists.to_parquet(out_dir / "geopolitics_protagonists.parquet", index=False)
+    df_locations.to_parquet(out_dir / "geopolitics_locations.parquet", index=False)
 
     record_module_run(
         country=country,

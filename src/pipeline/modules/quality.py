@@ -13,7 +13,7 @@ from datetime import datetime
 from typing import Any
 import pandas as pd
 
-from src.pipeline.config import DASHBOARD_DIR
+from src.pipeline.config import get_dashboard_dir
 from src.pipeline.db import extract_news
 from src.pipeline.state import record_module_run
 
@@ -136,11 +136,12 @@ def process_quality(
         "health_score_pct": round((green_count / max(total_sources, 1)) * 100.0, 1),
     }
 
-    # Exportar a data/dashboard/
-    df_integrity.to_parquet(DASHBOARD_DIR / "quality_corpus_integrity.parquet", index=False)
-    df_sources_health.to_parquet(DASHBOARD_DIR / "quality_sources_health.parquet", index=False)
+    # Exportar a data/dashboard/<country>/
+    out_dir = get_dashboard_dir(country)
+    df_integrity.to_parquet(out_dir / "quality_corpus_integrity.parquet", index=False)
+    df_sources_health.to_parquet(out_dir / "quality_sources_health.parquet", index=False)
     pd.DataFrame([health_summary]).to_parquet(
-        DASHBOARD_DIR / "quality_summary.parquet", index=False
+        out_dir / "quality_summary.parquet", index=False
     )
 
     # Registrar checkpoint

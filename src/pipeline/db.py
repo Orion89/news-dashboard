@@ -18,6 +18,7 @@ from .state import record_module_run
 
 _SCHEME_RE = re.compile(r"^https?://", re.IGNORECASE)
 _MIRROR_PREFIX_RE = re.compile(r"^(www|m|seguro|new)\.", re.IGNORECASE)
+_EMPTY_RAW_COLUMNS = ["id", "media_name", "url", "date", "author", "body", "body_hash"]
 
 
 def normalize_base_domain(media_name: str | None) -> str:
@@ -72,8 +73,7 @@ def extract_news(
     """
     Extrae noticias sanitizadas desde PostgreSQL por defecto para obtener siempre
     datos frescos al ejecutar el procesamiento. Usa data/raw_cache/ únicamente cuando
-    se solicita explícitamente use_cache=True (o force_refresh=False sin use_cache=False
-    en llamadas heredadas; force_refresh=True siempre consulta PostgreSQL).
+    se solicita explícitamente use_cache=True.
     """
     country_key = country.lower().strip()
     if country_key not in AVAILABLE_COUNTRIES:
@@ -84,7 +84,6 @@ def extract_news(
     table_name = AVAILABLE_COUNTRIES[country_key]
     cache_file = RAW_CACHE_DIR / f"{country_key}_{days}d.parquet"
 
-    # Por defecto consulta PostgreSQL; solo reutiliza caché si se pide explícitamente use_cache=True
     should_use_cache = use_cache and (force_refresh is not True)
     if should_use_cache and cache_file.exists():
         df_cached = pd.read_parquet(cache_file)
@@ -94,7 +93,17 @@ def extract_news(
 
     con = get_duckdb_connection()
     try:
-        effective_anchor = anchor_date or get_latest_valid_date(con, table_name)
+        try:
+            effective_anchor = anchor_date or get_latest_valid_date(con, table_name)
+        except ValueError:
+            record_module_run(
+                country=country_key,
+                module_name="raw_extraction",
+                status="empty",
+                records_processed=0,
+                metadata={"days": days, "reason": f"Tabla {table_name} sin fechas válidas"},
+            )
+            return pd.DataFrame(columns=_EMPTY_RAW_COLUMNS)
 
         query = f"""
             SELECT 
@@ -116,9 +125,17 @@ def extract_news(
         """
         df = con.sql(query).fetchdf()
 
-        df = df.drop_duplicates(subset=["body_hash"]).reset_index(drop=True)
+        if df.empty:
+            record_module_run(
+                country=country_key,
+                module_name="raw_extraction",
+                status="empty",
+                records_processed=0,
+                metadata={"days": days, "anchor_date": effective_anchor},
+            )
+            return pd.DataFrame(columns=_EMPTY_RAW_COLUMNS)
 
-        # Normalizar media_name a dominio base unificado en todo el corpus
+        df = df.drop_duplicates(subset=["body_hash"]).reset_index(drop=True)
         df["media_name"] = df["media_name"].apply(normalize_base_domain)
         df["date"] = pd.to_datetime(df["date"])
 
