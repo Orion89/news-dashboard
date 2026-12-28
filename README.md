@@ -13,7 +13,7 @@
 
 Se puede acceder a la aplicación interactiva acá: [NewsPulse](https://news-dashboard-production-f95ca771.up.railway.app/)
 
-La plataforma aborda el ciclo completo del dato: Desde la extracción y sanitización de noticias semanales provenientes de **725 medios digitales** de hispanoamérica, mediante [Newspaper4k](https://github.com/AndyTheFactory/newspaper4k), con preproceso y limpieza mediante DuckDB, pasando por la inferencia haciendo uso de NLTK y métodos de *Deep Learning* en GPU (RoBERTuito y spaCy NER), hasta la presentación interactiva en una aplicación web en **Plotly Dash** con diseño contemporáneo *Dark Slate*, 100% desacoplada.
+La plataforma aborda el ciclo completo del dato: Desde la extracción y sanitización de noticias semanales provenientes de **+725 medios digitales** de hispanoamérica, mediante [Newspaper4k](https://github.com/AndyTheFactory/newspaper4k), con preproceso y limpieza mediante DuckDB, pasando por la inferencia haciendo uso de NLTK y métodos de *Deep Learning* en GPU (RoBERTuito y spaCy NER), hasta la presentación interactiva en una aplicación web en **Plotly Dash** con diseño contemporáneo *Dark Slate*, 100% desacoplada.
 
 ---
 
@@ -41,7 +41,7 @@ El proyecto implementa el principio de **desacoplamiento total** entre el motor 
 ```mermaid
 flowchart TD
     subgraph DataSources ["1. Capa de Ingesta & Base de Datos"]
-        PG[(PostgreSQL LAN\n5.600+ noticias/semana\n725 medios)]
+        PG[(PostgreSQL)]
     end
 
     subgraph PipelineEngine ["2. Motor Analítico & GPU (Workstation / CLI)"]
@@ -65,7 +65,7 @@ flowchart TD
     subgraph WebApp ["4. Frontend Web Autónomo (Railway / Gunicorn)"]
         Loader[data_loader.py\nCaché en RAM <10 ms]
         DashApp[Plotly Dash 2.14+\nTema Dark Slate\nTabs Superiores Fijas]
-        ClientBrowser([Navegador del Usuario\nhttp://localhost:8050])
+        ClientBrowser([Navegador del Usuario])
         
         Loader --> DashApp --> ClientBrowser
     end
@@ -78,32 +78,22 @@ flowchart TD
 ### Decisiones de Diseño Fundamentales:
 1. **Desacoplamiento Operacional (Zero Cloud Database Cost)**:
    - El pipeline de datos exporta un *Data Mart* consolidado de **19 datasets Parquet/JSON que pesan tan solo alrededor 255 KB**.
-   - La aplicación web en Railway consume menos de **150 MB de memoria RAM**, arranca en menos de 3 segundos y opera sin requerir GPU ni exponer puertos de bases de datos internas.
+   - La aplicación web en Railway consume menos de **150 MB de memoria RAM**, arranca en menos de 3 segundos.
 2. **Sanitización de Datos Reales (Defensive Data Engineering)**:
    - Descarte determinístico de fechas corruptas del scraper (e.g., año `0001` límite de PostgreSQL o año `2036` por fallos de parseo RSS).
    - Manejo diferenciado de cadenas vacías (`""`) vs. valores nulos (`NULL`) en leads y cuerpos.
 3. **Checkpoints y Cachés Persistentes por Hash**:
    - Los modelos de PLN intensivos en GPU (RoBERTuito y spaCy NER) almacenan inferencias indexadas por el hash SHA-256 del contenido (`data/cache/emotions_cache.parquet` y `data/cache/ner_cache.parquet`). Si se reejecuta el pipeline, solo se procesan las noticias estrictamente nuevas.
 4. **Sistema de Diseño Perceptual (Anti-Chartjunk)**:
-   - Aplicación desarrollada en **Plotly Dash** haciendo uso de IA, interfaz basado en los principios de la *skill* [`dashboard-ui-engineering`](https://github.com/Orion89/data-vis-skills/tree/main/dashboard-ui-engineering) del [mismo autor](https://github.com/Orion89/data-vis-skills): fondo oscuro contemporáneo (`#0B0F19`), tipografía de ancho fijo `tabular-nums` para valores numéricos, gráficos de barras siempre anclados a cero (*zero-baseline*), y ordenamiento descendente por magnitud métrica en lugar de orden alfabético arbitrario.
+   - Aplicación desarrollada en **Plotly Dash** con asistencia de IA, interfaz basado en los principios de la *skill* [`dashboard-ui-engineering`](https://github.com/Orion89/data-vis-skills/tree/main/dashboard-ui-engineering) del [mismo autor](https://github.com/Orion89/data-vis-skills): fondo oscuro contemporáneo (`#0B0F19`), tipografía de ancho fijo `tabular-nums` para valores numéricos, gráficos de barras siempre anclados a cero (*zero-baseline*), y ordenamiento descendente por magnitud métrica en lugar de orden alfabético arbitrario.
 
 ---
 
 ## 📊 Estructura del Corpus y Datos Utilizados
 
-El análisis se realiza sobre la tabla territorial de medios chilenos (y otros países de Hispanoamérica) con una ventana móvil estándar de **7 días retrospectivos**:
+El análisis se realiza sobre tablas territoriales de medios de países de Hispanoamérica con una ventana móvil estándar de **7 días retrospectivos**:
 
-* **Fuentes / Medios Monitoreados**: `725` portales de prensa regional, nacional y temática.
-* **Esquema de la base de datos**:
-  * `id`: Identificador entero único.
-  * `media_name`: Dominio canónico del medio (e.g., `emol.com`, `latercera.com`, `elmostrador.cl`).
-  * `url`: Enlace permanente a la noticia.
-  * `title`: Titular original del artículo.
-  * `lead`: Bajada o resumen de entrada de la noticia.
-  * `body`: Cuerpo de texto completo.
-  * `author`: Cadena de firma editorial o periodista.
-  * `published_at`: Marca temporal de publicación validada.
-  * `images`: Colección de metadatos de recursos gráficos adjuntos.
+* **Fuentes / Medios Monitoreados**: Alrededor `725` portales de prensa regional, nacional y temática.
 
 ---
 
@@ -243,7 +233,7 @@ def predict_emotions_batch(texts: list[str]) -> list[dict]:
 Mapea la distribución territorial y los principales agentes de poder mencionados en las noticias:
 
 * **Métricas Principales**:
-  * **Distribución Territorial de Noticias (Chile)**: Geocodificación de localidades con representación en mapa `scatter_geo` centrado en coordenadas nacionales (-35.67, -71.54, para el caso de Chile).
+  * **Distribución Territorial de Noticias**: Geocodificación de localidades con representación en mapa `scatter_geo` centrado en coordenadas nacionales (por ejemplo, -35.67, -71.54 para el caso de Chile).
   * **Radar de Protagonistas (spaCy NER)**: Extracción automática sobre titulares y bajadas utilizando el modelo neuronal `es_core_news_lg`, categorizando en:
     * **Figuras Públicas (`PER`)**: Líderes políticos, ministros, autoridades judiciales y figuras públicas.
     * **Instituciones y Organizaciones (`ORG`)**: Ministerios, partidos, fiscalías, policías y corporaciones.
@@ -292,14 +282,14 @@ El pipeline genera 19 archivos optimizados que conforman el contrato de datos de
 
 ## 🖥️ La Interfaz Web en Plotly Dash
 
-La aplicación web en [app.py](./app.py) implementa un diseño contemporáneo y altamente reactivo, desarrollada con asistencia de LLM:
+La aplicación web en [app.py](./app.py) implementa una interfaz reactiva, desarrollada con asistencia de LLM:
 
 * **Navegación por Pestañas Superiores (Sticky Tabs)**: Evita el scroll infinito organizando el contenido en 5 módulos:
   1. `⚡ El Pulso`: Monitoreo en vivo de volumen, alertas y sindicación.
   2. `🛡️ Calidad de Datos`: Semáforo de scrapers y completitud del corpus.
   3. `🎭 El Tono`: Análisis afectivo, sensacionalismo y trending topics.
   4. `✍️ Autoría`: Sankey de trazabilidad, diversidad de género y legibilidad.
-  5. `📍 Geopolítica`: Mapa interactivo de Chile y radar de actores de poder.
+  5. `📍 Geopolítica`: Mapa interactivo del país seleccionado y radar de actores de poder.
 * **Filtro Global Reactivo**: Permite seleccionar cualquier medio de comunicación en la cabecera fija para filtrar dinámicamente los gráficos y tablas de todas las vistas, con botón de **Restablecer** a nivel agregado nacional (`ALL`).
 
 ---
@@ -339,4 +329,4 @@ Desarrollado por **Leonardo Molina V.** (2026).
 * **Repositorio del Proyecto**: [https://github.com/Orion89/news-dashboard](https://github.com/Orion89/news-dashboard)
 * **LinkedIn**: [Leonardo Molina V.](https://www.linkedin.com/in/leonardo-molina-v-68a601183/)
 
-> **Aviso**: Este software y sus análisis forman parte de un proyecto de investigación y desarrollo académico en periodismo de datos y procesamiento de lenguaje natural. El autor no se hace responsable del mal uso del contenido, métricas, inferencias automatizadas o interpretaciones derivadas.
+> **Aviso**: Los datos y análisis forman parte de un proyecto de investigación y desarrollo académico en periodismo de datos y procesamiento de lenguaje natural. El autor no se hace responsable del mal uso del contenido, métricas, inferencias automatizadas o interpretaciones derivadas.
