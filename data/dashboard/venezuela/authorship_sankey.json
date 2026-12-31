@@ -1,0 +1,87 @@
+{
+  "country": "venezuela",
+  "nodes": [
+    {
+      "id": 0,
+      "label": "Total Noticias",
+      "color": "#1f77b4"
+    },
+    {
+      "id": 1,
+      "label": "Agencias",
+      "color": "#ff7f0e"
+    },
+    {
+      "id": 2,
+      "label": "Redacción / Anónimo",
+      "color": "#7f7f7f"
+    },
+    {
+      "id": 3,
+      "label": "Periodista Firmante",
+      "color": "#2ca02c"
+    },
+    {
+      "id": 4,
+      "label": "Hombre",
+      "color": "#3366cc"
+    },
+    {
+      "id": 5,
+      "label": "Mujer",
+      "color": "#dc3912"
+    },
+    {
+      "id": 6,
+      "label": "No Identificado",
+      "color": "#990099"
+    }
+  ],
+  "links": [
+    {
+      "source": 0,
+      "target": 1,
+      "value": 95,
+      "label": "Cables de agencia"
+    },
+    {
+      "source": 0,
+      "target": 2,
+      "value": 215,
+      "label": "Sin firma explícita"
+    },
+    {
+      "source": 0,
+      "target": 3,
+      "value": 1030,
+      "label": "Artículos firmados"
+    },
+    {
+      "source": 3,
+      "target": 4,
+      "value": 410,
+      "label": "Firmados por hombres"
+    },
+    {
+      "source": 3,
+      "target": 5,
+      "value": 203,
+      "label": "Firmados por mujeres"
+    },
+    {
+      "source": 3,
+      "target": 6,
+      "value": 417,
+      "label": "Firma no identificable"
+    }
+  ],
+  "counts": {
+    "total": 1340,
+    "agencia": 95,
+    "anonimo": 215,
+    "firmado": 1030,
+    "hombre": 410,
+    "mujer": 203,
+    "no_identificado": 417
+  }
+}

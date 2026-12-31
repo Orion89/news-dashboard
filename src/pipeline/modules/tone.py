@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from datetime import timedelta
 from typing import Any
@@ -19,7 +20,7 @@ import pandas as pd
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
 
-from src.pipeline.config import CACHE_DIR, get_dashboard_dir
+from src.pipeline.config import CACHE_DIR, DEFAULT_COUNTRY, get_dashboard_dir
 from src.pipeline.db import extract_news
 from src.pipeline.state import record_module_run
 
@@ -59,8 +60,68 @@ _NGRAM_EXTRA_STOPWORDS = {
     "hora", "horas", "minuto", "minutos", "segundo", "segundos", "día", "días", "semana",
     "siguiente", "nota", "leer", "foto", "fotos", "video", "videos", "vivo", "página",
     "europa", "press", "reuters", "efe", "afp", "según", "tras", "luego", "además",
-    "embargo", "chile", "país", "nacional", "región", "ver", "más", "saberlo",
+    "embargo", "país", "nacional", "región", "ver", "más", "saberlo",
 }
+
+# Términos exclusivos del país en proceso (nombres con/sin tilde, siglas de país y secuencias multipalabra)
+_COUNTRY_NGRAM_FILTERS: dict[str, dict[str, Any]] = {
+    "chile": {"unigrams": {"chile"}, "phrases": ()},
+    "argentina": {"unigrams": {"argentina"}, "phrases": ()},
+    "bolivia": {"unigrams": {"bolivia"}, "phrases": ()},
+    "colombia": {"unigrams": {"colombia"}, "phrases": ()},
+    "costa_rica": {"unigrams": set(), "phrases": (("costa", "rica"),)},
+    "ecuador": {"unigrams": {"ecuador"}, "phrases": ()},
+    "espana": {"unigrams": {"españa", "espana"}, "phrases": ()},
+    "estados_unidos": {"unigrams": {"eeuu", "usa"}, "phrases": (("estados", "unidos"),)},
+    "guatemala": {"unigrams": {"guatemala"}, "phrases": ()},
+    "mexico": {"unigrams": {"méxico", "mexico"}, "phrases": ()},
+    "nicaragua": {"unigrams": {"nicaragua"}, "phrases": ()},
+    "panama": {"unigrams": {"panamá", "panama"}, "phrases": ()},
+    "peru": {"unigrams": {"perú", "peru"}, "phrases": ()},
+    "uruguay": {"unigrams": {"uruguay"}, "phrases": ()},
+    "venezuela": {"unigrams": {"venezuela"}, "phrases": ()},
+}
+
+
+def _normalize_country_key(country: str | None) -> str:
+    """Normaliza la clave de país a minúsculas sin tildes ni espacios."""
+    if not country:
+        return DEFAULT_COUNTRY
+    folded = "".join(
+        ch for ch in unicodedata.normalize("NFKD", country.strip().casefold())
+        if not unicodedata.combining(ch)
+    )
+    return re.sub(r"\s+", "_", folded)
+
+
+def _get_country_ngram_filters(country: str | None) -> tuple[set[str], tuple[tuple[str, ...], ...]]:
+    """Retorna (unigramas, frases_multipalabra) a excluir solo para el país indicado."""
+    spec = _COUNTRY_NGRAM_FILTERS.get(_normalize_country_key(country), {})
+    return set(spec.get("unigrams", set())), tuple(spec.get("phrases", ()))
+
+
+def _strip_phrase_tokens(
+    tokens: list[str],
+    phrases: tuple[tuple[str, ...], ...],
+) -> list[str]:
+    """Elimina ocurrencias contiguas exactas de frases multipalabra sin borrar palabras aisladas."""
+    if not phrases or not tokens:
+        return tokens
+    result: list[str] = []
+    i = 0
+    n = len(tokens)
+    while i < n:
+        matched_len = 0
+        for phrase in phrases:
+            p_len = len(phrase)
+            if i + p_len <= n and tuple(tokens[i : i + p_len]) == phrase:
+                matched_len = max(matched_len, p_len)
+        if matched_len:
+            i += matched_len
+        else:
+            result.append(tokens[i])
+            i += 1
+    return result
 
 
 def _filter_partial_boundary_days(df: pd.DataFrame) -> pd.DataFrame:
@@ -298,10 +359,12 @@ def calculate_emerging_ngrams(
     df: pd.DataFrame,
     recent_hours: int = 36,
     top_k: int = 30,
+    country: str = DEFAULT_COUNTRY,
 ) -> pd.DataFrame:
     """
     Detecta Trending Topics y N-gramas emergentes por frecuencia documental (1 conteo por artículo)
-    comparando las últimas horas contra la ventana previa, exigiendo cobertura multi-medio.
+    comparando las últimas horas contra la ventana previa, exigiendo cobertura multi-medio
+    y excluyendo el nombre del país en proceso sin suprimir referencias a otros países.
     """
     empty_ngrams = pd.DataFrame(
         columns=["ngram", "ngram_type", "recent_count", "baseline_count", "growth_ratio"]
@@ -316,7 +379,8 @@ def calculate_emerging_ngrams(
     recent_df = df[df_dates >= threshold_t]
     baseline_df = df[df_dates < threshold_t]
 
-    stop_words_es = set(stopwords.words("spanish")) | _NGRAM_EXTRA_STOPWORDS
+    country_unigrams, country_phrases = _get_country_ngram_filters(country)
+    stop_words_es = set(stopwords.words("spanish")) | _NGRAM_EXTRA_STOPWORDS | country_unigrams
 
     def get_doc_ngrams_stats(
         df_subset: pd.DataFrame,
@@ -333,10 +397,12 @@ def calculate_emerging_ngrams(
             doc_idx = valid_docs
             valid_docs += 1
             media = str(row.get("media_name", "Desconocido"))
-            words = [
-                w.lower() for w in word_tokenize(str(body)[:1200])
-                if WORD_CLEAN_RE.match(w) and w.lower() not in stop_words_es and len(w) > 2
+            raw_tokens = [
+                w.lower() for w in word_tokenize(str(body)[:1200]) if WORD_CLEAN_RE.match(w)
             ]
+            if country_phrases:
+                raw_tokens = _strip_phrase_tokens(raw_tokens, country_phrases)
+            words = [w for w in raw_tokens if w not in stop_words_es and len(w) > 2]
 
             doc_ngrams: set[str] = set()
             for i in range(len(words) - 1):
@@ -460,8 +526,8 @@ def process_tone(
     # 3. Índice de Sensacionalismo
     df_sensationalism_ranking = calculate_sensationalism_index(df_with_emotions)
 
-    # 4. N-gramas Emergentes
-    df_emerging_ngrams = calculate_emerging_ngrams(df)
+    # 4. N-gramas Emergentes (filtrando solo el nombre del país en proceso)
+    df_emerging_ngrams = calculate_emerging_ngrams(df, country=country)
 
     out_dir = get_dashboard_dir(country)
     daily_emotions_tidy.to_parquet(out_dir / "tone_emotions_timeseries.parquet", index=False)

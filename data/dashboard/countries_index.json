@@ -1,71 +1,95 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-28T02:48:59.987794+00:00",
+  "updated_at": "2026-12-31T17:46:41.092796+00:00",
   "default_country": "chile",
-  "total_countries": 8,
+  "total_countries": 11,
   "countries": [
     {
       "code": "chile",
       "label": "Chile",
       "window_days": 7,
-      "generated_at": "2026-12-27T17:55:58.811743+00:00",
-      "total_size_kb": 142.91,
+      "generated_at": "2026-12-31T17:36:00.411997+00:00",
+      "total_size_kb": 145.67,
       "status": "complete"
     },
     {
       "code": "argentina",
       "label": "Argentina",
       "window_days": 7,
-      "generated_at": "2026-12-27T23:10:12.492853+00:00",
-      "total_size_kb": 127.74,
+      "generated_at": "2026-12-31T17:39:05.480696+00:00",
+      "total_size_kb": 129.26,
+      "status": "complete"
+    },
+    {
+      "code": "bolivia",
+      "label": "Bolivia",
+      "window_days": 7,
+      "generated_at": "2026-12-31T17:41:46.083994+00:00",
+      "total_size_kb": 103.91,
       "status": "complete"
     },
     {
       "code": "colombia",
       "label": "Colombia",
       "window_days": 7,
-      "generated_at": "2026-12-27T23:12:54.473816+00:00",
-      "total_size_kb": 131.14,
+      "generated_at": "2026-12-31T17:43:39.139129+00:00",
+      "total_size_kb": 132.77,
       "status": "complete"
     },
     {
       "code": "ecuador",
       "label": "Ecuador",
       "window_days": 7,
-      "generated_at": "2026-12-28T02:46:39.705454+00:00",
-      "total_size_kb": 96.13,
+      "generated_at": "2026-12-31T17:44:04.488706+00:00",
+      "total_size_kb": 97.05,
       "status": "complete"
     },
     {
       "code": "estados_unidos",
       "label": "Estados Unidos",
       "window_days": 7,
-      "generated_at": "2026-12-27T23:13:54.882316+00:00",
-      "total_size_kb": 93.64,
+      "generated_at": "2026-12-31T17:46:40.995235+00:00",
+      "total_size_kb": 95.26,
       "status": "complete"
     },
     {
       "code": "mexico",
       "label": "México",
       "window_days": 7,
-      "generated_at": "2026-12-28T02:48:59.948496+00:00",
-      "total_size_kb": 117.65,
+      "generated_at": "2026-12-31T17:46:21.309608+00:00",
+      "total_size_kb": 117.46,
       "status": "complete"
     },
     {
       "code": "panama",
       "label": "Panamá",
       "window_days": 7,
-      "generated_at": "2026-12-28T02:47:11.821944+00:00",
-      "total_size_kb": 86.78,
+      "generated_at": "2026-12-31T17:45:09.945160+00:00",
+      "total_size_kb": 88.66,
       "status": "complete"
     },
     {
       "code": "peru",
       "label": "Perú",
       "window_days": 7,
-      "generated_at": "2026-12-28T02:45:43.324646+00:00",
-      "total_size_kb": 111.33,
+      "generated_at": "2026-12-31T17:40:44.189828+00:00",
+      "total_size_kb": 114.42,
+      "status": "complete"
+    },
+    {
+      "code": "uruguay",
+      "label": "Uruguay",
+      "window_days": 7,
+      "generated_at": "2026-12-31T17:42:08.099263+00:00",
+      "total_size_kb": 99.72,
+      "status": "complete"
+    },
+    {
+      "code": "venezuela",
+      "label": "Venezuela",
+      "window_days": 7,
+      "generated_at": "2026-12-31T17:44:56.434448+00:00",
+      "total_size_kb": 108.63,
       "status": "complete"
     }
   ]

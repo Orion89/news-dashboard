@@ -47,41 +47,41 @@
     {
       "source": 0,
       "target": 2,
-      "value": 213,
+      "value": 214,
       "label": "Sin firma explícita"
     },
     {
       "source": 0,
       "target": 3,
-      "value": 699,
+      "value": 780,
       "label": "Artículos firmados"
     },
     {
       "source": 3,
       "target": 4,
-      "value": 285,
+      "value": 339,
       "label": "Firmados por hombres"
     },
     {
       "source": 3,
       "target": 5,
-      "value": 295,
+      "value": 329,
       "label": "Firmados por mujeres"
     },
     {
       "source": 3,
       "target": 6,
-      "value": 119,
+      "value": 112,
       "label": "Firma no identificable"
     }
   ],
   "counts": {
-    "total": 941,
+    "total": 1023,
     "agencia": 29,
-    "anonimo": 213,
-    "firmado": 699,
-    "hombre": 285,
-    "mujer": 295,
-    "no_identificado": 119
+    "anonimo": 214,
+    "firmado": 780,
+    "hombre": 339,
+    "mujer": 329,
+    "no_identificado": 112
   }
 }

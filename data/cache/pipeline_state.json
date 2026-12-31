@@ -1,16 +1,16 @@
 {
   "version": "1.0",
-  "last_updated": "2026-12-28T02:48:59.956637+00:00",
+  "last_updated": "2026-12-31T17:46:41.000021+00:00",
   "countries": {
     "chile": {
       "modules": {
         "raw_extraction": {
           "status": "success",
-          "records_processed": 3966,
-          "completed_at": "2026-12-27T17:51:19.452739+00:00",
+          "records_processed": 4464,
+          "completed_at": "2026-12-31T17:33:55.465593+00:00",
           "metadata": {
             "days": 7,
-            "anchor_date": "2026-12-27 13:37:00",
+            "anchor_date": "2026-12-30 13:35:01",
             "cache_file": "chile_7d.parquet",
             "columns": [
               "id",
@@ -21,47 +21,47 @@
               "body",
               "body_hash"
             ],
-            "unique_base_domains": 115
+            "unique_base_domains": 113
           }
         },
         "pulse": {
           "status": "success",
-          "records_processed": 3966,
-          "completed_at": "2026-12-27T17:56:07.351799+00:00",
+          "records_processed": 4464,
+          "completed_at": "2026-12-31T17:34:04.663071+00:00",
           "metadata": {
-            "recent_24h_volume": 413,
-            "delta_24h_pct": -6.56,
-            "syndication_rate_pct": 3.73,
-            "peak_hours_detected": 6
+            "recent_24h_volume": 966,
+            "delta_24h_pct": 29.32,
+            "syndication_rate_pct": 4.32,
+            "peak_hours_detected": 7
           }
         },
         "quality": {
           "status": "success",
-          "records_processed": 3966,
-          "completed_at": "2026-12-27T17:56:07.411686+00:00",
+          "records_processed": 4464,
+          "completed_at": "2026-12-31T17:34:04.685486+00:00",
           "metadata": {
-            "total_sources_evaluated": 115,
-            "sources_green": 64,
-            "sources_yellow": 23,
-            "sources_red": 28,
-            "health_score_pct": 55.7
+            "total_sources_evaluated": 113,
+            "sources_green": 88,
+            "sources_yellow": 19,
+            "sources_red": 6,
+            "health_score_pct": 77.9
           }
         },
         "authorship": {
           "status": "success",
-          "records_processed": 3966,
-          "completed_at": "2026-12-27T17:55:56.858826+00:00",
+          "records_processed": 4464,
+          "completed_at": "2026-12-31T17:34:13.590256+00:00",
           "metadata": {
-            "signed_pct": 63.99,
-            "female_ratio_pct": 29.29,
+            "signed_pct": 64.25,
+            "female_ratio_pct": 29.37,
             "top_media_evaluated_readability": 15,
             "top_media_evaluated_pos": 15
           }
         },
         "geopolitics": {
           "status": "success",
-          "records_processed": 3966,
-          "completed_at": "2026-12-27T17:55:59.228702+00:00",
+          "records_processed": 4464,
+          "completed_at": "2026-12-31T17:36:00.308559+00:00",
           "metadata": {
             "protagonists_count": 60,
             "locations_mapped": 23
@@ -69,18 +69,18 @@
         },
         "tone": {
           "status": "success",
-          "records_processed": 3966,
-          "completed_at": "2026-12-27T17:56:18.986625+00:00",
+          "records_processed": 4464,
+          "completed_at": "2026-12-31T17:35:23.636897+00:00",
           "metadata": {
-            "emotions_processed": 3966,
-            "media_ranked_sensationalism": 74,
+            "emotions_processed": 4464,
+            "media_ranked_sensationalism": 76,
             "emerging_ngrams_count": 30
           }
         },
         "pipeline_full": {
           "status": "success",
-          "records_processed": 3966,
-          "completed_at": "2026-12-27T17:53:33.443532+00:00",
+          "records_processed": 4464,
+          "completed_at": "2026-12-31T17:36:00.417015+00:00",
           "metadata": {
             "days": 7,
             "modules_executed": [
@@ -90,8 +90,8 @@
               "tone",
               "geopolitics"
             ],
-            "total_size_kb": 142.91,
-            "total_elapsed_seconds": 137.82
+            "total_size_kb": 145.67,
+            "total_elapsed_seconds": 128.77
           }
         }
       },
@@ -102,7 +102,7 @@
         "test_module": {
           "status": "success",
           "records_processed": 42,
-          "completed_at": "2026-12-27T17:56:07.425090+00:00",
+          "completed_at": "2026-12-31T17:02:01.007039+00:00",
           "metadata": {
             "note": "unit_test"
           }
@@ -114,11 +114,11 @@
       "modules": {
         "raw_extraction": {
           "status": "success",
-          "records_processed": 5577,
-          "completed_at": "2026-12-27T23:07:11.822003+00:00",
+          "records_processed": 6322,
+          "completed_at": "2026-12-31T17:36:06.190294+00:00",
           "metadata": {
             "days": 7,
-            "anchor_date": "2026-12-27 19:30:34",
+            "anchor_date": "2026-12-30 22:35:08",
             "cache_file": "argentina_7d.parquet",
             "columns": [
               "id",
@@ -134,52 +134,52 @@
         },
         "pulse": {
           "status": "success",
-          "records_processed": 5577,
-          "completed_at": "2026-12-27T23:07:23.251405+00:00",
+          "records_processed": 6322,
+          "completed_at": "2026-12-31T17:36:25.258686+00:00",
           "metadata": {
-            "recent_24h_volume": 740,
-            "delta_24h_pct": -3.39,
-            "syndication_rate_pct": 1.0,
-            "peak_hours_detected": 6
+            "recent_24h_volume": 1159,
+            "delta_24h_pct": -3.58,
+            "syndication_rate_pct": 1.12,
+            "peak_hours_detected": 8
           }
         },
         "quality": {
           "status": "success",
-          "records_processed": 5577,
-          "completed_at": "2026-12-27T23:07:23.288013+00:00",
+          "records_processed": 6322,
+          "completed_at": "2026-12-31T17:36:25.282820+00:00",
           "metadata": {
             "total_sources_evaluated": 56,
-            "sources_green": 40,
-            "sources_yellow": 7,
-            "sources_red": 9,
-            "health_score_pct": 71.4
+            "sources_green": 46,
+            "sources_yellow": 6,
+            "sources_red": 4,
+            "health_score_pct": 82.1
           }
         },
         "authorship": {
           "status": "success",
-          "records_processed": 5577,
-          "completed_at": "2026-12-27T23:07:32.056075+00:00",
+          "records_processed": 6322,
+          "completed_at": "2026-12-31T17:36:37.466399+00:00",
           "metadata": {
-            "signed_pct": 55.84,
-            "female_ratio_pct": 29.52,
+            "signed_pct": 55.25,
+            "female_ratio_pct": 31.61,
             "top_media_evaluated_readability": 15,
             "top_media_evaluated_pos": 15
           }
         },
         "tone": {
           "status": "success",
-          "records_processed": 5577,
-          "completed_at": "2026-12-27T23:09:07.723358+00:00",
+          "records_processed": 6322,
+          "completed_at": "2026-12-31T17:38:13.852904+00:00",
           "metadata": {
-            "emotions_processed": 5577,
-            "media_ranked_sensationalism": 49,
+            "emotions_processed": 6322,
+            "media_ranked_sensationalism": 47,
             "emerging_ngrams_count": 30
           }
         },
         "geopolitics": {
           "status": "success",
-          "records_processed": 5577,
-          "completed_at": "2026-12-27T23:10:12.372966+00:00",
+          "records_processed": 6322,
+          "completed_at": "2026-12-31T17:39:05.373075+00:00",
           "metadata": {
             "protagonists_count": 60,
             "locations_mapped": 16
@@ -187,8 +187,8 @@
         },
         "pipeline_full": {
           "status": "success",
-          "records_processed": 5577,
-          "completed_at": "2026-12-27T23:10:12.497145+00:00",
+          "records_processed": 6322,
+          "completed_at": "2026-12-31T17:39:05.486779+00:00",
           "metadata": {
             "days": 7,
             "modules_executed": [
@@ -198,8 +198,8 @@
               "tone",
               "geopolitics"
             ],
-            "total_size_kb": 127.74,
-            "total_elapsed_seconds": 187.29
+            "total_size_kb": 129.26,
+            "total_elapsed_seconds": 185.03
           }
         }
       },
@@ -209,11 +209,11 @@
       "modules": {
         "raw_extraction": {
           "status": "success",
-          "records_processed": 4381,
-          "completed_at": "2026-12-27T23:10:32.381178+00:00",
+          "records_processed": 4943,
+          "completed_at": "2026-12-31T17:42:12.092340+00:00",
           "metadata": {
             "days": 7,
-            "anchor_date": "2026-12-27 16:51:00",
+            "anchor_date": "2026-12-30 17:05:05",
             "cache_file": "colombia_7d.parquet",
             "columns": [
               "id",
@@ -224,57 +224,57 @@
               "body",
               "body_hash"
             ],
-            "unique_base_domains": 77
+            "unique_base_domains": 73
           }
         },
         "pulse": {
           "status": "success",
-          "records_processed": 4381,
-          "completed_at": "2026-12-27T23:10:41.466680+00:00",
+          "records_processed": 4943,
+          "completed_at": "2026-12-31T17:42:22.391573+00:00",
           "metadata": {
-            "recent_24h_volume": 781,
-            "delta_24h_pct": 59.06,
-            "syndication_rate_pct": 1.35,
-            "peak_hours_detected": 6
+            "recent_24h_volume": 1075,
+            "delta_24h_pct": 46.06,
+            "syndication_rate_pct": 1.42,
+            "peak_hours_detected": 5
           }
         },
         "quality": {
           "status": "success",
-          "records_processed": 4381,
-          "completed_at": "2026-12-27T23:10:41.496184+00:00",
+          "records_processed": 4943,
+          "completed_at": "2026-12-31T17:42:22.414133+00:00",
           "metadata": {
-            "total_sources_evaluated": 77,
-            "sources_green": 50,
-            "sources_yellow": 12,
-            "sources_red": 15,
-            "health_score_pct": 64.9
+            "total_sources_evaluated": 73,
+            "sources_green": 57,
+            "sources_yellow": 7,
+            "sources_red": 9,
+            "health_score_pct": 78.1
           }
         },
         "authorship": {
           "status": "success",
-          "records_processed": 4381,
-          "completed_at": "2026-12-27T23:10:50.165307+00:00",
+          "records_processed": 4943,
+          "completed_at": "2026-12-31T17:42:30.766839+00:00",
           "metadata": {
-            "signed_pct": 59.1,
-            "female_ratio_pct": 45.94,
+            "signed_pct": 57.48,
+            "female_ratio_pct": 46.27,
             "top_media_evaluated_readability": 15,
             "top_media_evaluated_pos": 15
           }
         },
         "tone": {
           "status": "success",
-          "records_processed": 4381,
-          "completed_at": "2026-12-27T23:12:04.403781+00:00",
+          "records_processed": 4943,
+          "completed_at": "2026-12-31T17:43:12.493744+00:00",
           "metadata": {
-            "emotions_processed": 4381,
-            "media_ranked_sensationalism": 56,
+            "emotions_processed": 4943,
+            "media_ranked_sensationalism": 55,
             "emerging_ngrams_count": 30
           }
         },
         "geopolitics": {
           "status": "success",
-          "records_processed": 4381,
-          "completed_at": "2026-12-27T23:12:54.377709+00:00",
+          "records_processed": 4943,
+          "completed_at": "2026-12-31T17:43:39.050338+00:00",
           "metadata": {
             "protagonists_count": 60,
             "locations_mapped": 10
@@ -282,8 +282,8 @@
         },
         "pipeline_full": {
           "status": "success",
-          "records_processed": 4381,
-          "completed_at": "2026-12-27T23:12:54.479317+00:00",
+          "records_processed": 4943,
+          "completed_at": "2026-12-31T17:43:39.143188+00:00",
           "metadata": {
             "days": 7,
             "modules_executed": [
@@ -293,8 +293,8 @@
               "tone",
               "geopolitics"
             ],
-            "total_size_kb": 131.14,
-            "total_elapsed_seconds": 145.02
+            "total_size_kb": 132.77,
+            "total_elapsed_seconds": 91.01
           }
         }
       },
@@ -304,11 +304,11 @@
       "modules": {
         "raw_extraction": {
           "status": "success",
-          "records_processed": 506,
-          "completed_at": "2026-12-27T23:13:30.527167+00:00",
+          "records_processed": 604,
+          "completed_at": "2026-12-31T17:46:22.088660+00:00",
           "metadata": {
             "days": 7,
-            "anchor_date": "2026-12-27 17:24:06",
+            "anchor_date": "2026-12-30 17:28:04",
             "cache_file": "estados_unidos_7d.parquet",
             "columns": [
               "id",
@@ -319,57 +319,57 @@
               "body",
               "body_hash"
             ],
-            "unique_base_domains": 13
+            "unique_base_domains": 14
           }
         },
         "pulse": {
           "status": "success",
-          "records_processed": 506,
-          "completed_at": "2026-12-27T23:13:31.631401+00:00",
+          "records_processed": 604,
+          "completed_at": "2026-12-31T17:46:23.409471+00:00",
           "metadata": {
-            "recent_24h_volume": 51,
-            "delta_24h_pct": -27.14,
-            "syndication_rate_pct": 1.38,
-            "peak_hours_detected": 4
+            "recent_24h_volume": 110,
+            "delta_24h_pct": 2.8,
+            "syndication_rate_pct": 1.32,
+            "peak_hours_detected": 6
           }
         },
         "quality": {
           "status": "success",
-          "records_processed": 506,
-          "completed_at": "2026-12-27T23:13:31.659698+00:00",
+          "records_processed": 604,
+          "completed_at": "2026-12-31T17:46:23.426532+00:00",
           "metadata": {
-            "total_sources_evaluated": 13,
-            "sources_green": 6,
-            "sources_yellow": 5,
-            "sources_red": 2,
-            "health_score_pct": 46.2
+            "total_sources_evaluated": 14,
+            "sources_green": 12,
+            "sources_yellow": 2,
+            "sources_red": 0,
+            "health_score_pct": 85.7
           }
         },
         "authorship": {
           "status": "success",
-          "records_processed": 506,
-          "completed_at": "2026-12-27T23:13:35.235503+00:00",
+          "records_processed": 604,
+          "completed_at": "2026-12-31T17:46:27.015292+00:00",
           "metadata": {
-            "signed_pct": 75.89,
-            "female_ratio_pct": 28.04,
-            "top_media_evaluated_readability": 13,
-            "top_media_evaluated_pos": 13
+            "signed_pct": 74.17,
+            "female_ratio_pct": 28.53,
+            "top_media_evaluated_readability": 14,
+            "top_media_evaluated_pos": 14
           }
         },
         "tone": {
           "status": "success",
-          "records_processed": 506,
-          "completed_at": "2026-12-27T23:13:48.066627+00:00",
+          "records_processed": 604,
+          "completed_at": "2026-12-31T17:46:36.205515+00:00",
           "metadata": {
-            "emotions_processed": 506,
+            "emotions_processed": 604,
             "media_ranked_sensationalism": 11,
-            "emerging_ngrams_count": 4
+            "emerging_ngrams_count": 30
           }
         },
         "geopolitics": {
           "status": "success",
-          "records_processed": 506,
-          "completed_at": "2026-12-27T23:13:54.786701+00:00",
+          "records_processed": 604,
+          "completed_at": "2026-12-31T17:46:40.897758+00:00",
           "metadata": {
             "protagonists_count": 60,
             "locations_mapped": 14
@@ -377,8 +377,8 @@
         },
         "pipeline_full": {
           "status": "success",
-          "records_processed": 506,
-          "completed_at": "2026-12-27T23:13:54.886846+00:00",
+          "records_processed": 604,
+          "completed_at": "2026-12-31T17:46:41.000021+00:00",
           "metadata": {
             "days": 7,
             "modules_executed": [
@@ -388,8 +388,8 @@
               "tone",
               "geopolitics"
             ],
-            "total_size_kb": 93.64,
-            "total_elapsed_seconds": 25.19
+            "total_size_kb": 95.26,
+            "total_elapsed_seconds": 19.65
           }
         }
       },
@@ -399,11 +399,11 @@
       "modules": {
         "raw_extraction": {
           "status": "success",
-          "records_processed": 2023,
-          "completed_at": "2026-12-28T02:44:31.054973+00:00",
+          "records_processed": 3055,
+          "completed_at": "2026-12-31T17:39:07.660961+00:00",
           "metadata": {
             "days": 7,
-            "anchor_date": "2026-12-27 21:00:10",
+            "anchor_date": "2026-12-30 20:20:22",
             "cache_file": "peru_7d.parquet",
             "columns": [
               "id",
@@ -414,57 +414,57 @@
               "body",
               "body_hash"
             ],
-            "unique_base_domains": 42
+            "unique_base_domains": 46
           }
         },
         "pulse": {
           "status": "success",
-          "records_processed": 2023,
-          "completed_at": "2026-12-28T02:44:35.251754+00:00",
+          "records_processed": 3055,
+          "completed_at": "2026-12-31T17:39:16.963030+00:00",
           "metadata": {
-            "recent_24h_volume": 486,
-            "delta_24h_pct": 25.58,
-            "syndication_rate_pct": 1.19,
-            "peak_hours_detected": 8
+            "recent_24h_volume": 835,
+            "delta_24h_pct": 67.33,
+            "syndication_rate_pct": 2.09,
+            "peak_hours_detected": 10
           }
         },
         "quality": {
           "status": "success",
-          "records_processed": 2023,
-          "completed_at": "2026-12-28T02:44:35.272937+00:00",
+          "records_processed": 3055,
+          "completed_at": "2026-12-31T17:39:16.984739+00:00",
           "metadata": {
-            "total_sources_evaluated": 42,
-            "sources_green": 28,
-            "sources_yellow": 9,
-            "sources_red": 5,
-            "health_score_pct": 66.7
+            "total_sources_evaluated": 46,
+            "sources_green": 43,
+            "sources_yellow": 1,
+            "sources_red": 2,
+            "health_score_pct": 93.5
           }
         },
         "authorship": {
           "status": "success",
-          "records_processed": 2023,
-          "completed_at": "2026-12-28T02:44:43.283237+00:00",
+          "records_processed": 3055,
+          "completed_at": "2026-12-31T17:39:27.805854+00:00",
           "metadata": {
-            "signed_pct": 31.24,
-            "female_ratio_pct": 39.36,
+            "signed_pct": 28.35,
+            "female_ratio_pct": 39.16,
             "top_media_evaluated_readability": 15,
             "top_media_evaluated_pos": 15
           }
         },
         "tone": {
           "status": "success",
-          "records_processed": 2023,
-          "completed_at": "2026-12-28T02:45:19.244665+00:00",
+          "records_processed": 3055,
+          "completed_at": "2026-12-31T17:40:19.096261+00:00",
           "metadata": {
-            "emotions_processed": 2023,
-            "media_ranked_sensationalism": 34,
+            "emotions_processed": 3055,
+            "media_ranked_sensationalism": 35,
             "emerging_ngrams_count": 30
           }
         },
         "geopolitics": {
           "status": "success",
-          "records_processed": 2023,
-          "completed_at": "2026-12-28T02:45:43.231199+00:00",
+          "records_processed": 3055,
+          "completed_at": "2026-12-31T17:40:44.102691+00:00",
           "metadata": {
             "protagonists_count": 60,
             "locations_mapped": 10
@@ -472,8 +472,8 @@
         },
         "pipeline_full": {
           "status": "success",
-          "records_processed": 2023,
-          "completed_at": "2026-12-28T02:45:43.329058+00:00",
+          "records_processed": 3055,
+          "completed_at": "2026-12-31T17:40:44.194343+00:00",
           "metadata": {
             "days": 7,
             "modules_executed": [
@@ -483,8 +483,8 @@
               "tone",
               "geopolitics"
             ],
-            "total_size_kb": 111.33,
-            "total_elapsed_seconds": 74.85
+            "total_size_kb": 114.42,
+            "total_elapsed_seconds": 98.66
           }
         }
       },
@@ -494,11 +494,11 @@
       "modules": {
         "raw_extraction": {
           "status": "success",
-          "records_processed": 941,
-          "completed_at": "2026-12-28T02:46:00.632878+00:00",
+          "records_processed": 1023,
+          "completed_at": "2026-12-31T17:43:40.517787+00:00",
           "metadata": {
             "days": 7,
-            "anchor_date": "2026-12-27 18:09:19",
+            "anchor_date": "2026-12-30 17:39:43",
             "cache_file": "ecuador_7d.parquet",
             "columns": [
               "id",
@@ -509,57 +509,57 @@
               "body",
               "body_hash"
             ],
-            "unique_base_domains": 19
+            "unique_base_domains": 21
           }
         },
         "pulse": {
           "status": "success",
-          "records_processed": 941,
-          "completed_at": "2026-12-28T02:46:02.618366+00:00",
+          "records_processed": 1023,
+          "completed_at": "2026-12-31T17:43:42.642586+00:00",
           "metadata": {
-            "recent_24h_volume": 139,
-            "delta_24h_pct": 113.85,
-            "syndication_rate_pct": 2.34,
+            "recent_24h_volume": 222,
+            "delta_24h_pct": 54.17,
+            "syndication_rate_pct": 1.66,
             "peak_hours_detected": 5
           }
         },
         "quality": {
           "status": "success",
-          "records_processed": 941,
-          "completed_at": "2026-12-28T02:46:02.641376+00:00",
+          "records_processed": 1023,
+          "completed_at": "2026-12-31T17:43:42.661462+00:00",
           "metadata": {
-            "total_sources_evaluated": 19,
-            "sources_green": 10,
-            "sources_yellow": 4,
-            "sources_red": 5,
-            "health_score_pct": 52.6
+            "total_sources_evaluated": 21,
+            "sources_green": 16,
+            "sources_yellow": 3,
+            "sources_red": 2,
+            "health_score_pct": 76.2
           }
         },
         "authorship": {
           "status": "success",
-          "records_processed": 941,
-          "completed_at": "2026-12-28T02:46:07.894339+00:00",
+          "records_processed": 1023,
+          "completed_at": "2026-12-31T17:43:47.510018+00:00",
           "metadata": {
-            "signed_pct": 74.28,
-            "female_ratio_pct": 50.86,
+            "signed_pct": 76.25,
+            "female_ratio_pct": 49.25,
             "top_media_evaluated_readability": 15,
             "top_media_evaluated_pos": 15
           }
         },
         "tone": {
           "status": "success",
-          "records_processed": 941,
-          "completed_at": "2026-12-28T02:46:28.080718+00:00",
+          "records_processed": 1023,
+          "completed_at": "2026-12-31T17:43:58.308636+00:00",
           "metadata": {
-            "emotions_processed": 941,
+            "emotions_processed": 1023,
             "media_ranked_sensationalism": 11,
             "emerging_ngrams_count": 30
           }
         },
         "geopolitics": {
           "status": "success",
-          "records_processed": 941,
-          "completed_at": "2026-12-28T02:46:39.616556+00:00",
+          "records_processed": 1023,
+          "completed_at": "2026-12-31T17:44:04.404999+00:00",
           "metadata": {
             "protagonists_count": 60,
             "locations_mapped": 8
@@ -567,8 +567,8 @@
         },
         "pipeline_full": {
           "status": "success",
-          "records_processed": 941,
-          "completed_at": "2026-12-28T02:46:39.712638+00:00",
+          "records_processed": 1023,
+          "completed_at": "2026-12-31T17:44:04.497325+00:00",
           "metadata": {
             "days": 7,
             "modules_executed": [
@@ -578,8 +578,8 @@
               "tone",
               "geopolitics"
             ],
-            "total_size_kb": 96.13,
-            "total_elapsed_seconds": 40.36
+            "total_size_kb": 97.05,
+            "total_elapsed_seconds": 25.32
           }
         }
       },
@@ -589,11 +589,11 @@
       "modules": {
         "raw_extraction": {
           "status": "success",
-          "records_processed": 278,
-          "completed_at": "2026-12-28T02:46:52.484360+00:00",
+          "records_processed": 394,
+          "completed_at": "2026-12-31T17:44:57.567195+00:00",
           "metadata": {
             "days": 7,
-            "anchor_date": "2026-12-27 19:47:20",
+            "anchor_date": "2026-12-30 17:57:00",
             "cache_file": "panama_7d.parquet",
             "columns": [
               "id",
@@ -609,19 +609,19 @@
         },
         "pulse": {
           "status": "success",
-          "records_processed": 278,
-          "completed_at": "2026-12-28T02:46:53.119990+00:00",
+          "records_processed": 394,
+          "completed_at": "2026-12-31T17:44:58.422409+00:00",
           "metadata": {
-            "recent_24h_volume": 63,
-            "delta_24h_pct": 5.0,
-            "syndication_rate_pct": 2.52,
-            "peak_hours_detected": 5
+            "recent_24h_volume": 74,
+            "delta_24h_pct": 19.35,
+            "syndication_rate_pct": 1.02,
+            "peak_hours_detected": 8
           }
         },
         "quality": {
           "status": "success",
-          "records_processed": 278,
-          "completed_at": "2026-12-28T02:46:53.139892+00:00",
+          "records_processed": 394,
+          "completed_at": "2026-12-31T17:44:58.440766+00:00",
           "metadata": {
             "total_sources_evaluated": 6,
             "sources_green": 6,
@@ -632,29 +632,29 @@
         },
         "authorship": {
           "status": "success",
-          "records_processed": 278,
-          "completed_at": "2026-12-28T02:46:55.535060+00:00",
+          "records_processed": 394,
+          "completed_at": "2026-12-31T17:45:00.772987+00:00",
           "metadata": {
-            "signed_pct": 65.11,
-            "female_ratio_pct": 50.78,
+            "signed_pct": 67.01,
+            "female_ratio_pct": 47.94,
             "top_media_evaluated_readability": 6,
             "top_media_evaluated_pos": 6
           }
         },
         "tone": {
           "status": "success",
-          "records_processed": 278,
-          "completed_at": "2026-12-28T02:47:07.506956+00:00",
+          "records_processed": 394,
+          "completed_at": "2026-12-31T17:45:06.762478+00:00",
           "metadata": {
-            "emotions_processed": 278,
+            "emotions_processed": 394,
             "media_ranked_sensationalism": 6,
-            "emerging_ngrams_count": 11
+            "emerging_ngrams_count": 19
           }
         },
         "geopolitics": {
           "status": "success",
-          "records_processed": 278,
-          "completed_at": "2026-12-28T02:47:11.707941+00:00",
+          "records_processed": 394,
+          "completed_at": "2026-12-31T17:45:09.865941+00:00",
           "metadata": {
             "protagonists_count": 60,
             "locations_mapped": 4
@@ -662,8 +662,8 @@
         },
         "pipeline_full": {
           "status": "success",
-          "records_processed": 278,
-          "completed_at": "2026-12-28T02:47:11.825979+00:00",
+          "records_processed": 394,
+          "completed_at": "2026-12-31T17:45:09.953251+00:00",
           "metadata": {
             "days": 7,
             "modules_executed": [
@@ -673,8 +673,8 @@
               "tone",
               "geopolitics"
             ],
-            "total_size_kb": 86.78,
-            "total_elapsed_seconds": 20.11
+            "total_size_kb": 88.66,
+            "total_elapsed_seconds": 13.48
           }
         }
       },
@@ -684,11 +684,11 @@
       "modules": {
         "raw_extraction": {
           "status": "success",
-          "records_processed": 2765,
-          "completed_at": "2026-12-28T02:47:26.639518+00:00",
+          "records_processed": 3232,
+          "completed_at": "2026-12-31T17:45:13.862001+00:00",
           "metadata": {
             "days": 7,
-            "anchor_date": "2026-12-27 19:59:15",
+            "anchor_date": "2026-12-31 00:00:00",
             "cache_file": "mexico_7d.parquet",
             "columns": [
               "id",
@@ -699,57 +699,57 @@
               "body",
               "body_hash"
             ],
-            "unique_base_domains": 50
+            "unique_base_domains": 48
           }
         },
         "pulse": {
           "status": "success",
-          "records_processed": 2765,
-          "completed_at": "2026-12-28T02:47:32.174067+00:00",
+          "records_processed": 3232,
+          "completed_at": "2026-12-31T17:45:20.416178+00:00",
           "metadata": {
-            "recent_24h_volume": 364,
-            "delta_24h_pct": 17.8,
-            "syndication_rate_pct": 1.7,
+            "recent_24h_volume": 494,
+            "delta_24h_pct": -7.66,
+            "syndication_rate_pct": 2.2,
             "peak_hours_detected": 7
           }
         },
         "quality": {
           "status": "success",
-          "records_processed": 2765,
-          "completed_at": "2026-12-28T02:47:32.198860+00:00",
+          "records_processed": 3232,
+          "completed_at": "2026-12-31T17:45:20.436812+00:00",
           "metadata": {
-            "total_sources_evaluated": 50,
-            "sources_green": 35,
-            "sources_yellow": 7,
-            "sources_red": 8,
-            "health_score_pct": 70.0
+            "total_sources_evaluated": 48,
+            "sources_green": 41,
+            "sources_yellow": 4,
+            "sources_red": 3,
+            "health_score_pct": 85.4
           }
         },
         "authorship": {
           "status": "success",
-          "records_processed": 2765,
-          "completed_at": "2026-12-28T02:47:40.190270+00:00",
+          "records_processed": 3232,
+          "completed_at": "2026-12-31T17:45:28.230874+00:00",
           "metadata": {
-            "signed_pct": 66.18,
-            "female_ratio_pct": 47.9,
+            "signed_pct": 65.59,
+            "female_ratio_pct": 49.2,
             "top_media_evaluated_readability": 15,
             "top_media_evaluated_pos": 15
           }
         },
         "tone": {
           "status": "success",
-          "records_processed": 2765,
-          "completed_at": "2026-12-28T02:48:27.655308+00:00",
+          "records_processed": 3232,
+          "completed_at": "2026-12-31T17:46:00.131266+00:00",
           "metadata": {
-            "emotions_processed": 2765,
-            "media_ranked_sensationalism": 40,
+            "emotions_processed": 3232,
+            "media_ranked_sensationalism": 39,
             "emerging_ngrams_count": 30
           }
         },
         "geopolitics": {
           "status": "success",
-          "records_processed": 2765,
-          "completed_at": "2026-12-28T02:48:59.854160+00:00",
+          "records_processed": 3232,
+          "completed_at": "2026-12-31T17:46:21.217355+00:00",
           "metadata": {
             "protagonists_count": 60,
             "locations_mapped": 14
@@ -757,8 +757,8 @@
         },
         "pipeline_full": {
           "status": "success",
-          "records_processed": 2765,
-          "completed_at": "2026-12-28T02:48:59.956637+00:00",
+          "records_processed": 3232,
+          "completed_at": "2026-12-31T17:46:21.313629+00:00",
           "metadata": {
             "days": 7,
             "modules_executed": [
@@ -768,8 +768,293 @@
               "tone",
               "geopolitics"
             ],
-            "total_size_kb": 117.65,
-            "total_elapsed_seconds": 97.03
+            "total_size_kb": 117.46,
+            "total_elapsed_seconds": 71.33
+          }
+        }
+      },
+      "last_extraction": null
+    },
+    "bolivia": {
+      "modules": {
+        "raw_extraction": {
+          "status": "success",
+          "records_processed": 1718,
+          "completed_at": "2026-12-31T17:40:46.364377+00:00",
+          "metadata": {
+            "days": 7,
+            "anchor_date": "2026-12-30 15:01:15",
+            "cache_file": "bolivia_7d.parquet",
+            "columns": [
+              "id",
+              "media_name",
+              "url",
+              "date",
+              "author",
+              "body",
+              "body_hash"
+            ],
+            "unique_base_domains": 29
+          }
+        },
+        "pulse": {
+          "status": "success",
+          "records_processed": 1718,
+          "completed_at": "2026-12-31T17:40:49.908211+00:00",
+          "metadata": {
+            "recent_24h_volume": 357,
+            "delta_24h_pct": 33.71,
+            "syndication_rate_pct": 6.11,
+            "peak_hours_detected": 6
+          }
+        },
+        "quality": {
+          "status": "success",
+          "records_processed": 1718,
+          "completed_at": "2026-12-31T17:40:49.928214+00:00",
+          "metadata": {
+            "total_sources_evaluated": 29,
+            "sources_green": 23,
+            "sources_yellow": 3,
+            "sources_red": 3,
+            "health_score_pct": 79.3
+          }
+        },
+        "authorship": {
+          "status": "success",
+          "records_processed": 1718,
+          "completed_at": "2026-12-31T17:40:57.141416+00:00",
+          "metadata": {
+            "signed_pct": 66.24,
+            "female_ratio_pct": 36.93,
+            "top_media_evaluated_readability": 15,
+            "top_media_evaluated_pos": 15
+          }
+        },
+        "tone": {
+          "status": "success",
+          "records_processed": 1718,
+          "completed_at": "2026-12-31T17:41:25.551294+00:00",
+          "metadata": {
+            "emotions_processed": 1718,
+            "media_ranked_sensationalism": 21,
+            "emerging_ngrams_count": 30
+          }
+        },
+        "geopolitics": {
+          "status": "success",
+          "records_processed": 1718,
+          "completed_at": "2026-12-31T17:41:45.994192+00:00",
+          "metadata": {
+            "protagonists_count": 60,
+            "locations_mapped": 8
+          }
+        },
+        "pipeline_full": {
+          "status": "success",
+          "records_processed": 1718,
+          "completed_at": "2026-12-31T17:41:46.086717+00:00",
+          "metadata": {
+            "days": 7,
+            "modules_executed": [
+              "pulse",
+              "quality",
+              "authorship",
+              "tone",
+              "geopolitics"
+            ],
+            "total_size_kb": 103.91,
+            "total_elapsed_seconds": 61.86
+          }
+        }
+      },
+      "last_extraction": null
+    },
+    "uruguay": {
+      "modules": {
+        "raw_extraction": {
+          "status": "success",
+          "records_processed": 503,
+          "completed_at": "2026-12-31T17:41:47.273030+00:00",
+          "metadata": {
+            "days": 7,
+            "anchor_date": "2026-12-30 20:59:06",
+            "cache_file": "uruguay_7d.parquet",
+            "columns": [
+              "id",
+              "media_name",
+              "url",
+              "date",
+              "author",
+              "body",
+              "body_hash"
+            ],
+            "unique_base_domains": 32
+          }
+        },
+        "pulse": {
+          "status": "success",
+          "records_processed": 503,
+          "completed_at": "2026-12-31T17:41:48.391725+00:00",
+          "metadata": {
+            "recent_24h_volume": 117,
+            "delta_24h_pct": 27.17,
+            "syndication_rate_pct": 2.39,
+            "peak_hours_detected": 5
+          }
+        },
+        "quality": {
+          "status": "success",
+          "records_processed": 503,
+          "completed_at": "2026-12-31T17:41:48.410046+00:00",
+          "metadata": {
+            "total_sources_evaluated": 32,
+            "sources_green": 25,
+            "sources_yellow": 6,
+            "sources_red": 1,
+            "health_score_pct": 78.1
+          }
+        },
+        "authorship": {
+          "status": "success",
+          "records_processed": 503,
+          "completed_at": "2026-12-31T17:41:51.808335+00:00",
+          "metadata": {
+            "signed_pct": 53.28,
+            "female_ratio_pct": 56.4,
+            "top_media_evaluated_readability": 15,
+            "top_media_evaluated_pos": 15
+          }
+        },
+        "tone": {
+          "status": "success",
+          "records_processed": 503,
+          "completed_at": "2026-12-31T17:42:01.288460+00:00",
+          "metadata": {
+            "emotions_processed": 503,
+            "media_ranked_sensationalism": 19,
+            "emerging_ngrams_count": 30
+          }
+        },
+        "geopolitics": {
+          "status": "success",
+          "records_processed": 503,
+          "completed_at": "2026-12-31T17:42:07.993710+00:00",
+          "metadata": {
+            "protagonists_count": 60,
+            "locations_mapped": 7
+          }
+        },
+        "pipeline_full": {
+          "status": "success",
+          "records_processed": 503,
+          "completed_at": "2026-12-31T17:42:08.106645+00:00",
+          "metadata": {
+            "days": 7,
+            "modules_executed": [
+              "pulse",
+              "quality",
+              "authorship",
+              "tone",
+              "geopolitics"
+            ],
+            "total_size_kb": 99.72,
+            "total_elapsed_seconds": 21.98
+          }
+        }
+      },
+      "last_extraction": null
+    },
+    "venezuela": {
+      "modules": {
+        "raw_extraction": {
+          "status": "success",
+          "records_processed": 1340,
+          "completed_at": "2026-12-31T17:44:06.369623+00:00",
+          "metadata": {
+            "days": 7,
+            "anchor_date": "2026-12-30 22:33:41",
+            "cache_file": "venezuela_7d.parquet",
+            "columns": [
+              "id",
+              "media_name",
+              "url",
+              "date",
+              "author",
+              "body",
+              "body_hash"
+            ],
+            "unique_base_domains": 43
+          }
+        },
+        "pulse": {
+          "status": "success",
+          "records_processed": 1340,
+          "completed_at": "2026-12-31T17:44:09.106673+00:00",
+          "metadata": {
+            "recent_24h_volume": 350,
+            "delta_24h_pct": 31.58,
+            "syndication_rate_pct": 2.61,
+            "peak_hours_detected": 9
+          }
+        },
+        "quality": {
+          "status": "success",
+          "records_processed": 1340,
+          "completed_at": "2026-12-31T17:44:09.130262+00:00",
+          "metadata": {
+            "total_sources_evaluated": 43,
+            "sources_green": 37,
+            "sources_yellow": 5,
+            "sources_red": 1,
+            "health_score_pct": 86.0
+          }
+        },
+        "authorship": {
+          "status": "success",
+          "records_processed": 1340,
+          "completed_at": "2026-12-31T17:44:15.257258+00:00",
+          "metadata": {
+            "signed_pct": 76.87,
+            "female_ratio_pct": 33.12,
+            "top_media_evaluated_readability": 15,
+            "top_media_evaluated_pos": 15
+          }
+        },
+        "tone": {
+          "status": "success",
+          "records_processed": 1340,
+          "completed_at": "2026-12-31T17:44:39.976813+00:00",
+          "metadata": {
+            "emotions_processed": 1340,
+            "media_ranked_sensationalism": 29,
+            "emerging_ngrams_count": 30
+          }
+        },
+        "geopolitics": {
+          "status": "success",
+          "records_processed": 1340,
+          "completed_at": "2026-12-31T17:44:56.341535+00:00",
+          "metadata": {
+            "protagonists_count": 60,
+            "locations_mapped": 8
+          }
+        },
+        "pipeline_full": {
+          "status": "success",
+          "records_processed": 1340,
+          "completed_at": "2026-12-31T17:44:56.442032+00:00",
+          "metadata": {
+            "days": 7,
+            "modules_executed": [
+              "pulse",
+              "quality",
+              "authorship",
+              "tone",
+              "geopolitics"
+            ],
+            "total_size_kb": 108.63,
+            "total_elapsed_seconds": 51.91
           }
         }
       },
@@ -778,704 +1063,704 @@
   },
   "history": [
     {
-      "timestamp": "2026-12-14T18:15:14.468185+00:00",
+      "timestamp": "2026-12-31T17:00:46.711202+00:00",
       "country": "chile",
-      "module": "pulse",
+      "module": "tone",
       "status": "success",
-      "records_processed": 4393
+      "records_processed": 3966
     },
     {
-      "timestamp": "2026-12-14T18:15:14.526822+00:00",
+      "timestamp": "2026-12-31T17:01:07.319839+00:00",
       "country": "chile",
-      "module": "quality",
+      "module": "tone",
       "status": "success",
-      "records_processed": 4393
+      "records_processed": 3966
     },
     {
-      "timestamp": "2026-12-14T18:15:14.541663+00:00",
+      "timestamp": "2026-12-31T17:01:07.362927+00:00",
+      "country": "chile",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 3966
+    },
+    {
+      "timestamp": "2026-12-31T17:01:18.901297+00:00",
+      "country": "argentina",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 5577
+    },
+    {
+      "timestamp": "2026-12-31T17:01:18.961777+00:00",
+      "country": "argentina",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 5577
+    },
+    {
+      "timestamp": "2026-12-31T17:01:27.432096+00:00",
+      "country": "colombia",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 4381
+    },
+    {
+      "timestamp": "2026-12-31T17:01:27.486549+00:00",
+      "country": "colombia",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 4381
+    },
+    {
+      "timestamp": "2026-12-31T17:01:29.510927+00:00",
+      "country": "ecuador",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 941
+    },
+    {
+      "timestamp": "2026-12-31T17:01:29.561281+00:00",
+      "country": "ecuador",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 941
+    },
+    {
+      "timestamp": "2026-12-31T17:01:30.614782+00:00",
+      "country": "estados_unidos",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 506
+    },
+    {
+      "timestamp": "2026-12-31T17:01:30.662057+00:00",
+      "country": "estados_unidos",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 506
+    },
+    {
+      "timestamp": "2026-12-31T17:01:35.921067+00:00",
+      "country": "mexico",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 2765
+    },
+    {
+      "timestamp": "2026-12-31T17:01:35.971260+00:00",
+      "country": "mexico",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 2765
+    },
+    {
+      "timestamp": "2026-12-31T17:01:36.563903+00:00",
+      "country": "panama",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 278
+    },
+    {
+      "timestamp": "2026-12-31T17:01:36.598048+00:00",
+      "country": "panama",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 278
+    },
+    {
+      "timestamp": "2026-12-31T17:01:40.763120+00:00",
+      "country": "peru",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 2023
+    },
+    {
+      "timestamp": "2026-12-31T17:01:40.812973+00:00",
+      "country": "peru",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 2023
+    },
+    {
+      "timestamp": "2026-12-31T17:02:01.007039+00:00",
       "country": "test_country",
       "module": "test_module",
       "status": "success",
       "records_processed": 42
     },
     {
-      "timestamp": "2026-12-14T18:15:23.032486+00:00",
+      "timestamp": "2026-12-31T17:02:09.411205+00:00",
+      "country": "chile",
+      "module": "pulse",
+      "status": "success",
+      "records_processed": 3966
+    },
+    {
+      "timestamp": "2026-12-31T17:02:09.474817+00:00",
+      "country": "chile",
+      "module": "quality",
+      "status": "success",
+      "records_processed": 3966
+    },
+    {
+      "timestamp": "2026-12-31T17:02:18.146637+00:00",
+      "country": "chile",
+      "module": "authorship",
+      "status": "success",
+      "records_processed": 3966
+    },
+    {
+      "timestamp": "2026-12-31T17:02:25.964098+00:00",
       "country": "chile",
       "module": "tone",
       "status": "success",
-      "records_processed": 4393
+      "records_processed": 3966
     },
     {
-      "timestamp": "2026-12-16T21:56:14.288431+00:00",
+      "timestamp": "2026-12-31T17:02:26.341175+00:00",
+      "country": "chile",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 3966
+    },
+    {
+      "timestamp": "2026-12-31T17:33:55.465593+00:00",
       "country": "chile",
       "module": "raw_extraction",
       "status": "success",
-      "records_processed": 4675
+      "records_processed": 4464
     },
     {
-      "timestamp": "2026-12-16T21:56:23.767246+00:00",
+      "timestamp": "2026-12-31T17:34:04.663071+00:00",
       "country": "chile",
       "module": "pulse",
       "status": "success",
-      "records_processed": 4675
+      "records_processed": 4464
     },
     {
-      "timestamp": "2026-12-16T21:56:23.791455+00:00",
+      "timestamp": "2026-12-31T17:34:04.685486+00:00",
       "country": "chile",
       "module": "quality",
       "status": "success",
-      "records_processed": 4675
+      "records_processed": 4464
     },
     {
-      "timestamp": "2026-12-16T21:56:32.536437+00:00",
+      "timestamp": "2026-12-31T17:34:13.590256+00:00",
       "country": "chile",
       "module": "authorship",
       "status": "success",
-      "records_processed": 4675
+      "records_processed": 4464
     },
     {
-      "timestamp": "2026-12-16T21:57:22.644863+00:00",
+      "timestamp": "2026-12-31T17:35:23.636897+00:00",
       "country": "chile",
       "module": "tone",
       "status": "success",
-      "records_processed": 4675
+      "records_processed": 4464
     },
     {
-      "timestamp": "2026-12-16T21:57:51.294352+00:00",
+      "timestamp": "2026-12-31T17:36:00.308559+00:00",
       "country": "chile",
       "module": "geopolitics",
       "status": "success",
-      "records_processed": 4675
+      "records_processed": 4464
     },
     {
-      "timestamp": "2026-12-16T21:57:51.378561+00:00",
+      "timestamp": "2026-12-31T17:36:00.417015+00:00",
       "country": "chile",
       "module": "pipeline_full",
       "status": "success",
-      "records_processed": 4675
+      "records_processed": 4464
     },
     {
-      "timestamp": "2026-12-20T21:51:45.304069+00:00",
-      "country": "chile",
-      "module": "raw_extraction",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-20T21:51:58.967669+00:00",
-      "country": "chile",
-      "module": "pulse",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-20T21:51:58.996850+00:00",
-      "country": "chile",
-      "module": "quality",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-20T21:52:07.559931+00:00",
-      "country": "chile",
-      "module": "authorship",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-20T21:52:59.195312+00:00",
-      "country": "chile",
-      "module": "tone",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-20T21:53:26.544161+00:00",
-      "country": "chile",
-      "module": "geopolitics",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-20T21:53:26.643804+00:00",
-      "country": "chile",
-      "module": "pipeline_full",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-21T23:19:46.703034+00:00",
-      "country": "chile",
-      "module": "raw_extraction",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-21T23:19:56.013312+00:00",
-      "country": "chile",
-      "module": "pulse",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-21T23:19:56.038268+00:00",
-      "country": "chile",
-      "module": "quality",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-21T23:20:04.591240+00:00",
-      "country": "chile",
-      "module": "authorship",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-21T23:20:13.312474+00:00",
-      "country": "chile",
-      "module": "tone",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-21T23:20:13.671130+00:00",
-      "country": "chile",
-      "module": "geopolitics",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-21T23:20:13.764305+00:00",
-      "country": "chile",
-      "module": "pipeline_full",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-21T23:20:17.800967+00:00",
+      "timestamp": "2026-12-31T17:36:06.190294+00:00",
       "country": "argentina",
       "module": "raw_extraction",
       "status": "success",
-      "records_processed": 7050
+      "records_processed": 6322
     },
     {
-      "timestamp": "2026-12-21T23:20:32.320997+00:00",
+      "timestamp": "2026-12-31T17:36:25.258686+00:00",
       "country": "argentina",
       "module": "pulse",
       "status": "success",
-      "records_processed": 7050
+      "records_processed": 6322
     },
     {
-      "timestamp": "2026-12-21T23:20:32.342415+00:00",
+      "timestamp": "2026-12-31T17:36:25.282820+00:00",
       "country": "argentina",
       "module": "quality",
       "status": "success",
-      "records_processed": 7050
+      "records_processed": 6322
     },
     {
-      "timestamp": "2026-12-21T23:20:40.719732+00:00",
+      "timestamp": "2026-12-31T17:36:37.466399+00:00",
       "country": "argentina",
       "module": "authorship",
       "status": "success",
-      "records_processed": 7050
+      "records_processed": 6322
     },
     {
-      "timestamp": "2026-12-21T23:22:39.122041+00:00",
+      "timestamp": "2026-12-31T17:38:13.852904+00:00",
       "country": "argentina",
       "module": "tone",
       "status": "success",
-      "records_processed": 7050
+      "records_processed": 6322
     },
     {
-      "timestamp": "2026-12-21T23:24:00.811534+00:00",
+      "timestamp": "2026-12-31T17:39:05.373075+00:00",
       "country": "argentina",
       "module": "geopolitics",
       "status": "success",
-      "records_processed": 7050
+      "records_processed": 6322
     },
     {
-      "timestamp": "2026-12-21T23:24:00.920061+00:00",
+      "timestamp": "2026-12-31T17:39:05.486779+00:00",
       "country": "argentina",
       "module": "pipeline_full",
       "status": "success",
-      "records_processed": 7050
+      "records_processed": 6322
     },
     {
-      "timestamp": "2026-12-21T23:24:35.685478+00:00",
-      "country": "chile",
-      "module": "authorship",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-21T23:24:38.743203+00:00",
-      "country": "chile",
-      "module": "geopolitics",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-21T23:24:48.266731+00:00",
-      "country": "chile",
-      "module": "pulse",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-21T23:24:48.335851+00:00",
-      "country": "chile",
-      "module": "quality",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-21T23:24:48.346214+00:00",
-      "country": "test_country",
-      "module": "test_module",
-      "status": "success",
-      "records_processed": 42
-    },
-    {
-      "timestamp": "2026-12-21T23:24:57.162749+00:00",
-      "country": "chile",
-      "module": "tone",
-      "status": "success",
-      "records_processed": 4542
-    },
-    {
-      "timestamp": "2026-12-27T17:51:19.452739+00:00",
-      "country": "chile",
-      "module": "raw_extraction",
-      "status": "success",
-      "records_processed": 3966
-    },
-    {
-      "timestamp": "2026-12-27T17:51:27.408912+00:00",
-      "country": "chile",
-      "module": "pulse",
-      "status": "success",
-      "records_processed": 3966
-    },
-    {
-      "timestamp": "2026-12-27T17:51:27.438147+00:00",
-      "country": "chile",
-      "module": "quality",
-      "status": "success",
-      "records_processed": 3966
-    },
-    {
-      "timestamp": "2026-12-27T17:51:35.979812+00:00",
-      "country": "chile",
-      "module": "authorship",
-      "status": "success",
-      "records_processed": 3966
-    },
-    {
-      "timestamp": "2026-12-27T17:52:45.765314+00:00",
-      "country": "chile",
-      "module": "tone",
-      "status": "success",
-      "records_processed": 3966
-    },
-    {
-      "timestamp": "2026-12-27T17:53:33.314815+00:00",
-      "country": "chile",
-      "module": "geopolitics",
-      "status": "success",
-      "records_processed": 3966
-    },
-    {
-      "timestamp": "2026-12-27T17:53:33.443532+00:00",
-      "country": "chile",
-      "module": "pipeline_full",
-      "status": "success",
-      "records_processed": 3966
-    },
-    {
-      "timestamp": "2026-12-27T17:55:56.858826+00:00",
-      "country": "chile",
-      "module": "authorship",
-      "status": "success",
-      "records_processed": 3966
-    },
-    {
-      "timestamp": "2026-12-27T17:55:59.228702+00:00",
-      "country": "chile",
-      "module": "geopolitics",
-      "status": "success",
-      "records_processed": 3966
-    },
-    {
-      "timestamp": "2026-12-27T17:56:07.351799+00:00",
-      "country": "chile",
-      "module": "pulse",
-      "status": "success",
-      "records_processed": 3966
-    },
-    {
-      "timestamp": "2026-12-27T17:56:07.411686+00:00",
-      "country": "chile",
-      "module": "quality",
-      "status": "success",
-      "records_processed": 3966
-    },
-    {
-      "timestamp": "2026-12-27T17:56:07.425090+00:00",
-      "country": "test_country",
-      "module": "test_module",
-      "status": "success",
-      "records_processed": 42
-    },
-    {
-      "timestamp": "2026-12-27T17:56:18.986625+00:00",
-      "country": "chile",
-      "module": "tone",
-      "status": "success",
-      "records_processed": 3966
-    },
-    {
-      "timestamp": "2026-12-27T23:07:11.822003+00:00",
-      "country": "argentina",
-      "module": "raw_extraction",
-      "status": "success",
-      "records_processed": 5577
-    },
-    {
-      "timestamp": "2026-12-27T23:07:23.251405+00:00",
-      "country": "argentina",
-      "module": "pulse",
-      "status": "success",
-      "records_processed": 5577
-    },
-    {
-      "timestamp": "2026-12-27T23:07:23.288013+00:00",
-      "country": "argentina",
-      "module": "quality",
-      "status": "success",
-      "records_processed": 5577
-    },
-    {
-      "timestamp": "2026-12-27T23:07:32.056075+00:00",
-      "country": "argentina",
-      "module": "authorship",
-      "status": "success",
-      "records_processed": 5577
-    },
-    {
-      "timestamp": "2026-12-27T23:09:07.723358+00:00",
-      "country": "argentina",
-      "module": "tone",
-      "status": "success",
-      "records_processed": 5577
-    },
-    {
-      "timestamp": "2026-12-27T23:10:12.372966+00:00",
-      "country": "argentina",
-      "module": "geopolitics",
-      "status": "success",
-      "records_processed": 5577
-    },
-    {
-      "timestamp": "2026-12-27T23:10:12.497145+00:00",
-      "country": "argentina",
-      "module": "pipeline_full",
-      "status": "success",
-      "records_processed": 5577
-    },
-    {
-      "timestamp": "2026-12-27T23:10:32.381178+00:00",
-      "country": "colombia",
-      "module": "raw_extraction",
-      "status": "success",
-      "records_processed": 4381
-    },
-    {
-      "timestamp": "2026-12-27T23:10:41.466680+00:00",
-      "country": "colombia",
-      "module": "pulse",
-      "status": "success",
-      "records_processed": 4381
-    },
-    {
-      "timestamp": "2026-12-27T23:10:41.496184+00:00",
-      "country": "colombia",
-      "module": "quality",
-      "status": "success",
-      "records_processed": 4381
-    },
-    {
-      "timestamp": "2026-12-27T23:10:50.165307+00:00",
-      "country": "colombia",
-      "module": "authorship",
-      "status": "success",
-      "records_processed": 4381
-    },
-    {
-      "timestamp": "2026-12-27T23:12:04.403781+00:00",
-      "country": "colombia",
-      "module": "tone",
-      "status": "success",
-      "records_processed": 4381
-    },
-    {
-      "timestamp": "2026-12-27T23:12:54.377709+00:00",
-      "country": "colombia",
-      "module": "geopolitics",
-      "status": "success",
-      "records_processed": 4381
-    },
-    {
-      "timestamp": "2026-12-27T23:12:54.479317+00:00",
-      "country": "colombia",
-      "module": "pipeline_full",
-      "status": "success",
-      "records_processed": 4381
-    },
-    {
-      "timestamp": "2026-12-27T23:13:30.527167+00:00",
-      "country": "estados_unidos",
-      "module": "raw_extraction",
-      "status": "success",
-      "records_processed": 506
-    },
-    {
-      "timestamp": "2026-12-27T23:13:31.631401+00:00",
-      "country": "estados_unidos",
-      "module": "pulse",
-      "status": "success",
-      "records_processed": 506
-    },
-    {
-      "timestamp": "2026-12-27T23:13:31.659698+00:00",
-      "country": "estados_unidos",
-      "module": "quality",
-      "status": "success",
-      "records_processed": 506
-    },
-    {
-      "timestamp": "2026-12-27T23:13:35.235503+00:00",
-      "country": "estados_unidos",
-      "module": "authorship",
-      "status": "success",
-      "records_processed": 506
-    },
-    {
-      "timestamp": "2026-12-27T23:13:48.066627+00:00",
-      "country": "estados_unidos",
-      "module": "tone",
-      "status": "success",
-      "records_processed": 506
-    },
-    {
-      "timestamp": "2026-12-27T23:13:54.786701+00:00",
-      "country": "estados_unidos",
-      "module": "geopolitics",
-      "status": "success",
-      "records_processed": 506
-    },
-    {
-      "timestamp": "2026-12-27T23:13:54.886846+00:00",
-      "country": "estados_unidos",
-      "module": "pipeline_full",
-      "status": "success",
-      "records_processed": 506
-    },
-    {
-      "timestamp": "2026-12-28T02:44:31.054973+00:00",
+      "timestamp": "2026-12-31T17:39:07.660961+00:00",
       "country": "peru",
       "module": "raw_extraction",
       "status": "success",
-      "records_processed": 2023
+      "records_processed": 3055
     },
     {
-      "timestamp": "2026-12-28T02:44:35.251754+00:00",
+      "timestamp": "2026-12-31T17:39:16.963030+00:00",
       "country": "peru",
       "module": "pulse",
       "status": "success",
-      "records_processed": 2023
+      "records_processed": 3055
     },
     {
-      "timestamp": "2026-12-28T02:44:35.272937+00:00",
+      "timestamp": "2026-12-31T17:39:16.984739+00:00",
       "country": "peru",
       "module": "quality",
       "status": "success",
-      "records_processed": 2023
+      "records_processed": 3055
     },
     {
-      "timestamp": "2026-12-28T02:44:43.283237+00:00",
+      "timestamp": "2026-12-31T17:39:27.805854+00:00",
       "country": "peru",
       "module": "authorship",
       "status": "success",
-      "records_processed": 2023
+      "records_processed": 3055
     },
     {
-      "timestamp": "2026-12-28T02:45:19.244665+00:00",
+      "timestamp": "2026-12-31T17:40:19.096261+00:00",
       "country": "peru",
       "module": "tone",
       "status": "success",
-      "records_processed": 2023
+      "records_processed": 3055
     },
     {
-      "timestamp": "2026-12-28T02:45:43.231199+00:00",
+      "timestamp": "2026-12-31T17:40:44.102691+00:00",
       "country": "peru",
       "module": "geopolitics",
       "status": "success",
-      "records_processed": 2023
+      "records_processed": 3055
     },
     {
-      "timestamp": "2026-12-28T02:45:43.329058+00:00",
+      "timestamp": "2026-12-31T17:40:44.194343+00:00",
       "country": "peru",
       "module": "pipeline_full",
       "status": "success",
-      "records_processed": 2023
+      "records_processed": 3055
     },
     {
-      "timestamp": "2026-12-28T02:46:00.632878+00:00",
+      "timestamp": "2026-12-31T17:40:46.364377+00:00",
+      "country": "bolivia",
+      "module": "raw_extraction",
+      "status": "success",
+      "records_processed": 1718
+    },
+    {
+      "timestamp": "2026-12-31T17:40:49.908211+00:00",
+      "country": "bolivia",
+      "module": "pulse",
+      "status": "success",
+      "records_processed": 1718
+    },
+    {
+      "timestamp": "2026-12-31T17:40:49.928214+00:00",
+      "country": "bolivia",
+      "module": "quality",
+      "status": "success",
+      "records_processed": 1718
+    },
+    {
+      "timestamp": "2026-12-31T17:40:57.141416+00:00",
+      "country": "bolivia",
+      "module": "authorship",
+      "status": "success",
+      "records_processed": 1718
+    },
+    {
+      "timestamp": "2026-12-31T17:41:25.551294+00:00",
+      "country": "bolivia",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 1718
+    },
+    {
+      "timestamp": "2026-12-31T17:41:45.994192+00:00",
+      "country": "bolivia",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 1718
+    },
+    {
+      "timestamp": "2026-12-31T17:41:46.086717+00:00",
+      "country": "bolivia",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 1718
+    },
+    {
+      "timestamp": "2026-12-31T17:41:47.273030+00:00",
+      "country": "uruguay",
+      "module": "raw_extraction",
+      "status": "success",
+      "records_processed": 503
+    },
+    {
+      "timestamp": "2026-12-31T17:41:48.391725+00:00",
+      "country": "uruguay",
+      "module": "pulse",
+      "status": "success",
+      "records_processed": 503
+    },
+    {
+      "timestamp": "2026-12-31T17:41:48.410046+00:00",
+      "country": "uruguay",
+      "module": "quality",
+      "status": "success",
+      "records_processed": 503
+    },
+    {
+      "timestamp": "2026-12-31T17:41:51.808335+00:00",
+      "country": "uruguay",
+      "module": "authorship",
+      "status": "success",
+      "records_processed": 503
+    },
+    {
+      "timestamp": "2026-12-31T17:42:01.288460+00:00",
+      "country": "uruguay",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 503
+    },
+    {
+      "timestamp": "2026-12-31T17:42:07.993710+00:00",
+      "country": "uruguay",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 503
+    },
+    {
+      "timestamp": "2026-12-31T17:42:08.106645+00:00",
+      "country": "uruguay",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 503
+    },
+    {
+      "timestamp": "2026-12-31T17:42:12.092340+00:00",
+      "country": "colombia",
+      "module": "raw_extraction",
+      "status": "success",
+      "records_processed": 4943
+    },
+    {
+      "timestamp": "2026-12-31T17:42:22.391573+00:00",
+      "country": "colombia",
+      "module": "pulse",
+      "status": "success",
+      "records_processed": 4943
+    },
+    {
+      "timestamp": "2026-12-31T17:42:22.414133+00:00",
+      "country": "colombia",
+      "module": "quality",
+      "status": "success",
+      "records_processed": 4943
+    },
+    {
+      "timestamp": "2026-12-31T17:42:30.766839+00:00",
+      "country": "colombia",
+      "module": "authorship",
+      "status": "success",
+      "records_processed": 4943
+    },
+    {
+      "timestamp": "2026-12-31T17:43:12.493744+00:00",
+      "country": "colombia",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 4943
+    },
+    {
+      "timestamp": "2026-12-31T17:43:39.050338+00:00",
+      "country": "colombia",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 4943
+    },
+    {
+      "timestamp": "2026-12-31T17:43:39.143188+00:00",
+      "country": "colombia",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 4943
+    },
+    {
+      "timestamp": "2026-12-31T17:43:40.517787+00:00",
       "country": "ecuador",
       "module": "raw_extraction",
       "status": "success",
-      "records_processed": 941
+      "records_processed": 1023
     },
     {
-      "timestamp": "2026-12-28T02:46:02.618366+00:00",
+      "timestamp": "2026-12-31T17:43:42.642586+00:00",
       "country": "ecuador",
       "module": "pulse",
       "status": "success",
-      "records_processed": 941
+      "records_processed": 1023
     },
     {
-      "timestamp": "2026-12-28T02:46:02.641376+00:00",
+      "timestamp": "2026-12-31T17:43:42.661462+00:00",
       "country": "ecuador",
       "module": "quality",
       "status": "success",
-      "records_processed": 941
+      "records_processed": 1023
     },
     {
-      "timestamp": "2026-12-28T02:46:07.894339+00:00",
+      "timestamp": "2026-12-31T17:43:47.510018+00:00",
       "country": "ecuador",
       "module": "authorship",
       "status": "success",
-      "records_processed": 941
+      "records_processed": 1023
     },
     {
-      "timestamp": "2026-12-28T02:46:28.080718+00:00",
+      "timestamp": "2026-12-31T17:43:58.308636+00:00",
       "country": "ecuador",
       "module": "tone",
       "status": "success",
-      "records_processed": 941
+      "records_processed": 1023
     },
     {
-      "timestamp": "2026-12-28T02:46:39.616556+00:00",
+      "timestamp": "2026-12-31T17:44:04.404999+00:00",
       "country": "ecuador",
       "module": "geopolitics",
       "status": "success",
-      "records_processed": 941
+      "records_processed": 1023
     },
     {
-      "timestamp": "2026-12-28T02:46:39.712638+00:00",
+      "timestamp": "2026-12-31T17:44:04.497325+00:00",
       "country": "ecuador",
       "module": "pipeline_full",
       "status": "success",
-      "records_processed": 941
+      "records_processed": 1023
     },
     {
-      "timestamp": "2026-12-28T02:46:52.484360+00:00",
+      "timestamp": "2026-12-31T17:44:06.369623+00:00",
+      "country": "venezuela",
+      "module": "raw_extraction",
+      "status": "success",
+      "records_processed": 1340
+    },
+    {
+      "timestamp": "2026-12-31T17:44:09.106673+00:00",
+      "country": "venezuela",
+      "module": "pulse",
+      "status": "success",
+      "records_processed": 1340
+    },
+    {
+      "timestamp": "2026-12-31T17:44:09.130262+00:00",
+      "country": "venezuela",
+      "module": "quality",
+      "status": "success",
+      "records_processed": 1340
+    },
+    {
+      "timestamp": "2026-12-31T17:44:15.257258+00:00",
+      "country": "venezuela",
+      "module": "authorship",
+      "status": "success",
+      "records_processed": 1340
+    },
+    {
+      "timestamp": "2026-12-31T17:44:39.976813+00:00",
+      "country": "venezuela",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 1340
+    },
+    {
+      "timestamp": "2026-12-31T17:44:56.341535+00:00",
+      "country": "venezuela",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 1340
+    },
+    {
+      "timestamp": "2026-12-31T17:44:56.442032+00:00",
+      "country": "venezuela",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 1340
+    },
+    {
+      "timestamp": "2026-12-31T17:44:57.567195+00:00",
       "country": "panama",
       "module": "raw_extraction",
       "status": "success",
-      "records_processed": 278
+      "records_processed": 394
     },
     {
-      "timestamp": "2026-12-28T02:46:53.119990+00:00",
+      "timestamp": "2026-12-31T17:44:58.422409+00:00",
       "country": "panama",
       "module": "pulse",
       "status": "success",
-      "records_processed": 278
+      "records_processed": 394
     },
     {
-      "timestamp": "2026-12-28T02:46:53.139892+00:00",
+      "timestamp": "2026-12-31T17:44:58.440766+00:00",
       "country": "panama",
       "module": "quality",
       "status": "success",
-      "records_processed": 278
+      "records_processed": 394
     },
     {
-      "timestamp": "2026-12-28T02:46:55.535060+00:00",
+      "timestamp": "2026-12-31T17:45:00.772987+00:00",
       "country": "panama",
       "module": "authorship",
       "status": "success",
-      "records_processed": 278
+      "records_processed": 394
     },
     {
-      "timestamp": "2026-12-28T02:47:07.506956+00:00",
+      "timestamp": "2026-12-31T17:45:06.762478+00:00",
       "country": "panama",
       "module": "tone",
       "status": "success",
-      "records_processed": 278
+      "records_processed": 394
     },
     {
-      "timestamp": "2026-12-28T02:47:11.707941+00:00",
+      "timestamp": "2026-12-31T17:45:09.865941+00:00",
       "country": "panama",
       "module": "geopolitics",
       "status": "success",
-      "records_processed": 278
+      "records_processed": 394
     },
     {
-      "timestamp": "2026-12-28T02:47:11.825979+00:00",
+      "timestamp": "2026-12-31T17:45:09.953251+00:00",
       "country": "panama",
       "module": "pipeline_full",
       "status": "success",
-      "records_processed": 278
+      "records_processed": 394
     },
     {
-      "timestamp": "2026-12-28T02:47:26.639518+00:00",
+      "timestamp": "2026-12-31T17:45:13.862001+00:00",
       "country": "mexico",
       "module": "raw_extraction",
       "status": "success",
-      "records_processed": 2765
+      "records_processed": 3232
     },
     {
-      "timestamp": "2026-12-28T02:47:32.174067+00:00",
+      "timestamp": "2026-12-31T17:45:20.416178+00:00",
       "country": "mexico",
       "module": "pulse",
       "status": "success",
-      "records_processed": 2765
+      "records_processed": 3232
     },
     {
-      "timestamp": "2026-12-28T02:47:32.198860+00:00",
+      "timestamp": "2026-12-31T17:45:20.436812+00:00",
       "country": "mexico",
       "module": "quality",
       "status": "success",
-      "records_processed": 2765
+      "records_processed": 3232
     },
     {
-      "timestamp": "2026-12-28T02:47:40.190270+00:00",
+      "timestamp": "2026-12-31T17:45:28.230874+00:00",
       "country": "mexico",
       "module": "authorship",
       "status": "success",
-      "records_processed": 2765
+      "records_processed": 3232
     },
     {
-      "timestamp": "2026-12-28T02:48:27.655308+00:00",
+      "timestamp": "2026-12-31T17:46:00.131266+00:00",
       "country": "mexico",
       "module": "tone",
       "status": "success",
-      "records_processed": 2765
+      "records_processed": 3232
     },
     {
-      "timestamp": "2026-12-28T02:48:59.854160+00:00",
+      "timestamp": "2026-12-31T17:46:21.217355+00:00",
       "country": "mexico",
       "module": "geopolitics",
       "status": "success",
-      "records_processed": 2765
+      "records_processed": 3232
     },
     {
-      "timestamp": "2026-12-28T02:48:59.956637+00:00",
+      "timestamp": "2026-12-31T17:46:21.313629+00:00",
       "country": "mexico",
       "module": "pipeline_full",
       "status": "success",
-      "records_processed": 2765
+      "records_processed": 3232
+    },
+    {
+      "timestamp": "2026-12-31T17:46:22.088660+00:00",
+      "country": "estados_unidos",
+      "module": "raw_extraction",
+      "status": "success",
+      "records_processed": 604
+    },
+    {
+      "timestamp": "2026-12-31T17:46:23.409471+00:00",
+      "country": "estados_unidos",
+      "module": "pulse",
+      "status": "success",
+      "records_processed": 604
+    },
+    {
+      "timestamp": "2026-12-31T17:46:23.426532+00:00",
+      "country": "estados_unidos",
+      "module": "quality",
+      "status": "success",
+      "records_processed": 604
+    },
+    {
+      "timestamp": "2026-12-31T17:46:27.015292+00:00",
+      "country": "estados_unidos",
+      "module": "authorship",
+      "status": "success",
+      "records_processed": 604
+    },
+    {
+      "timestamp": "2026-12-31T17:46:36.205515+00:00",
+      "country": "estados_unidos",
+      "module": "tone",
+      "status": "success",
+      "records_processed": 604
+    },
+    {
+      "timestamp": "2026-12-31T17:46:40.897758+00:00",
+      "country": "estados_unidos",
+      "module": "geopolitics",
+      "status": "success",
+      "records_processed": 604
+    },
+    {
+      "timestamp": "2026-12-31T17:46:41.000021+00:00",
+      "country": "estados_unidos",
+      "module": "pipeline_full",
+      "status": "success",
+      "records_processed": 604
     }
   ]
 }

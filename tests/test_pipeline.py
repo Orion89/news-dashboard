@@ -232,6 +232,119 @@ class TestPipeline(unittest.TestCase):
         self.assertNotIn("lunes noviembre", df_ng_syn["ngram"].values)
         self.assertNotIn("siguiente nota", df_ng_syn["ngram"].values)
 
+        # 1b. Aislamiento por país en N-gramas (tildes, multipalabra, siglas y conservación de gentilicios)
+        country_ngram_df = pd.DataFrame([
+            {
+                "id": 10,
+                "media_name": "m1",
+                "date": pd.Timestamp("2026-12-13 10:00:00"),
+                "body": "Gobierno Chile anuncia decretos hoy.",
+            },
+            {
+                "id": 11,
+                "media_name": "m2",
+                "date": pd.Timestamp("2026-12-13 10:30:00"),
+                "body": "Gobierno Chile firma proyectos ahora.",
+            },
+            {
+                "id": 12,
+                "media_name": "m1",
+                "date": pd.Timestamp("2026-12-13 11:00:00"),
+                "body": "Economía chilena crece con fuerza este trimestre.",
+            },
+            {
+                "id": 13,
+                "media_name": "m2",
+                "date": pd.Timestamp("2026-12-13 11:30:00"),
+                "body": "Economía chilena consolida inversión regional.",
+            },
+            {
+                "id": 14,
+                "media_name": "m1",
+                "date": pd.Timestamp("2026-12-13 12:00:00"),
+                "body": "Acuerdo Perú mejora intercambio México directo.",
+            },
+            {
+                "id": 15,
+                "media_name": "m2",
+                "date": pd.Timestamp("2026-12-13 12:30:00"),
+                "body": "Acuerdo Perú impulsa comercio mexico activo.",
+            },
+            {
+                "id": 16,
+                "media_name": "m1",
+                "date": pd.Timestamp("2026-12-13 13:00:00"),
+                "body": "Presidente de Costa Rica destaca turismo costa pacífica.",
+            },
+            {
+                "id": 17,
+                "media_name": "m2",
+                "date": pd.Timestamp("2026-12-13 13:30:00"),
+                "body": "Autoridades de Costa Rica impulsan costa pacífica.",
+            },
+            {
+                "id": 18,
+                "media_name": "m1",
+                "date": pd.Timestamp("2026-12-13 14:00:00"),
+                "body": "Estados Unidos y EEUU revisan USA reforma fiscal hoy.",
+            },
+            {
+                "id": 19,
+                "media_name": "m2",
+                "date": pd.Timestamp("2026-12-13 14:30:00"),
+                "body": "Gobierno Estados Unidos junto EEUU USA impulsa reforma fiscal ahora.",
+            },
+            {
+                "id": 20,
+                "media_name": "m1",
+                "date": pd.Timestamp("2026-12-13 15:00:00"),
+                "body": "Acuerdo Argentina eleva comercio bilateral hoy.",
+            },
+            {
+                "id": 21,
+                "media_name": "m2",
+                "date": pd.Timestamp("2026-12-13 15:30:00"),
+                "body": "Acuerdo Argentina impulsa exportaciones regionales ahora.",
+            },
+            {
+                "id": 22,
+                "media_name": "m1",
+                "date": pd.Timestamp("2026-12-13 16:00:00"),
+                "body": "Trabajadores unidos convocan asamblea gremial.",
+            },
+            {
+                "id": 23,
+                "media_name": "m2",
+                "date": pd.Timestamp("2026-12-13 16:30:00"),
+                "body": "Trabajadores unidos presentan pliego salarial.",
+            },
+        ])
+
+        ng_chile = set(calculate_emerging_ngrams(country_ngram_df, country="chile")["ngram"])
+        self.assertFalse(any("chile" in ng.split() for ng in ng_chile))
+        self.assertIn("acuerdo argentina", ng_chile)
+        self.assertIn("economía chilena", ng_chile)
+
+        ng_argentina = set(calculate_emerging_ngrams(country_ngram_df, country="argentina")["ngram"])
+        self.assertFalse(any("argentina" in ng.split() for ng in ng_argentina))
+        self.assertIn("gobierno chile", ng_argentina)
+        self.assertIn("acuerdo perú", ng_argentina)
+
+        ng_mexico = set(calculate_emerging_ngrams(country_ngram_df, country="mexico")["ngram"])
+        self.assertFalse(any(bool({"méxico", "mexico"} & set(ng.split())) for ng in ng_mexico))
+        self.assertIn("acuerdo argentina", ng_mexico)
+        self.assertIn("acuerdo perú", ng_mexico)
+
+        ng_cr = set(calculate_emerging_ngrams(country_ngram_df, country="costa_rica")["ngram"])
+        self.assertFalse(any("costa rica" in ng or "presidente costa" in ng or "autoridades costa" in ng for ng in ng_cr))
+        self.assertIn("costa pacífica", ng_cr)
+
+        ng_us = set(calculate_emerging_ngrams(country_ngram_df, country="estados_unidos")["ngram"])
+        self.assertFalse(any(bool({"eeuu", "usa"} & set(ng.split())) or "estados unidos" in ng for ng in ng_us))
+        self.assertNotIn("gobierno unidos", ng_us)
+        self.assertIn("reforma fiscal", ng_us)
+        self.assertIn("trabajadores unidos", ng_us)
+
         empty_ng = calculate_emerging_ngrams(pd.DataFrame())
         self.assertTrue(empty_ng.empty)
         self.assertIn("growth_ratio", empty_ng.columns)
